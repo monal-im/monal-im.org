@@ -3446,7 +3446,7 @@ XEP-0486: MUC Avatars
 
 
 ]]></content:encoded></item><item><title>Support</title><link>https://monal-im.github.io/monal-im.org/site/support/</link><pubDate>Sat, 12 Mar 2022 10:01:54 +0100</pubDate><guid>https://monal-im.github.io/monal-im.org/site/support/</guid><description>&lt;ul&gt;
-&lt;li&gt;Monal Support Channel (XMPP MUC): &lt;a href="#ZgotmplZ"&gt;monal@chat.yax.im&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Monal Support Channel (XMPP MUC): &lt;a href="xmpp:monal@chat.yax.im?join"&gt;monal@chat.yax.im&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;Github Tickets: &lt;a href="https://github.com/monal-im/Monal/issues"&gt;https://github.com/monal-im/Monal/issues&lt;/a&gt;&lt;/li&gt;
 &lt;li&gt;Email: info[at]monal[minus]im[dot]org.&lt;/li&gt;
 &lt;/ul&gt;
@@ -3455,7 +3455,7 @@ XEP-0486: MUC Avatars
 and the developers ask for donations to keep up service costs and development in the future!
 Please consider giving a little back for the hard work which has been conducted.
 Currently, there are three ways for financial support of the Monal development:&lt;/p&gt;</description><content:encoded><![CDATA[<ul>
-<li>Monal Support Channel (XMPP MUC): <a href="#ZgotmplZ">monal@chat.yax.im</a></li>
+<li>Monal Support Channel (XMPP MUC): <a href="xmpp:monal@chat.yax.im?join">monal@chat.yax.im</a></li>
 <li>Github Tickets: <a href="https://github.com/monal-im/Monal/issues">https://github.com/monal-im/Monal/issues</a></li>
 <li>Email: info[at]monal[minus]im[dot]org.</li>
 </ul>
@@ -3525,9 +3525,9 @@ This improves the quality of the app significantly.</p>
 &lt;/tr&gt;
 &lt;tr&gt;
 &lt;td&gt;Alpha&lt;/td&gt;
-&lt;td&gt;upon request to &lt;a href="mailto:info@monal-im.org"&gt;info@monal-im.org&lt;/a&gt;&lt;br&gt;Then download from our &lt;a href="https://downloads.monal-im.org/monal-im/alpha/"&gt;alpha download site&lt;/a&gt;&lt;br&gt;&lt;br&gt;You can get updates about alpha releases by joining this channel: &lt;a href="#ZgotmplZ"&gt;monal-alpha@chat.yax.im&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;upon request to &lt;a href="mailto:info@monal-im.org"&gt;info@monal-im.org&lt;/a&gt;&lt;br&gt;Then download from our &lt;a href="https://downloads.monal-im.org/monal-im/alpha/"&gt;alpha download site&lt;/a&gt;&lt;br&gt;&lt;br&gt;You can get updates about alpha releases by joining this channel: &lt;a href="xmpp:monal-alpha@chat.yax.im?join"&gt;monal-alpha@chat.yax.im&lt;/a&gt;&lt;/td&gt;
 &lt;td&gt;&lt;/td&gt;
-&lt;td&gt;brew tap monal-im/homebrew-monal-alpha&lt;br&gt;brew trust --cask monal-im/monal-alpha/monal-alpha&lt;br&gt;brew install --cask monal-alpha&lt;br&gt;&lt;br&gt;You can get updates about alpha releases by joining this channel: &lt;a href="#ZgotmplZ"&gt;monal-alpha@chat.yax.im&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;brew tap monal-im/homebrew-monal-alpha&lt;br&gt;brew trust --cask monal-im/monal-alpha/monal-alpha&lt;br&gt;brew install --cask monal-alpha&lt;br&gt;&lt;br&gt;You can get updates about alpha releases by joining this channel: &lt;a href="xmpp:monal-alpha@chat.yax.im?join"&gt;monal-alpha@chat.yax.im&lt;/a&gt;&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;
 &lt;/table&gt;
@@ -3556,9 +3556,9 @@ This improves the quality of the app significantly.</p>
 			</tr>
 			<tr>
 					<td>Alpha</td>
-					<td>upon request to <a href="mailto:info@monal-im.org">info@monal-im.org</a><br>Then download from our <a href="https://downloads.monal-im.org/monal-im/alpha/">alpha download site</a><br><br>You can get updates about alpha releases by joining this channel: <a href="#ZgotmplZ">monal-alpha@chat.yax.im</a></td>
+					<td>upon request to <a href="mailto:info@monal-im.org">info@monal-im.org</a><br>Then download from our <a href="https://downloads.monal-im.org/monal-im/alpha/">alpha download site</a><br><br>You can get updates about alpha releases by joining this channel: <a href="xmpp:monal-alpha@chat.yax.im?join">monal-alpha@chat.yax.im</a></td>
 					<td></td>
-					<td>brew tap monal-im/homebrew-monal-alpha<br>brew trust --cask monal-im/monal-alpha/monal-alpha<br>brew install --cask monal-alpha<br><br>You can get updates about alpha releases by joining this channel: <a href="#ZgotmplZ">monal-alpha@chat.yax.im</a></td>
+					<td>brew tap monal-im/homebrew-monal-alpha<br>brew trust --cask monal-im/monal-alpha/monal-alpha<br>brew install --cask monal-alpha<br><br>You can get updates about alpha releases by joining this channel: <a href="xmpp:monal-alpha@chat.yax.im?join">monal-alpha@chat.yax.im</a></td>
 			</tr>
 	</tbody>
 </table>
