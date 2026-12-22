@@ -183,72 +183,72 @@ The serializable promise framework is a new framework in Monal, which exactly fi
 <h4 id="1-ui-code-calls-backend"><a href="https://github.com/monal-im/Monal/blob/c20c9f9968109f0652bf640804b852f143bd5000/Monal/Classes/ContactDetails.swift#L146-L148">(1) UI code calls backend</a></h4>
 <p>The UI code responding to requests to remove the avatar calls the backend method to do this.</p>
 <p>Once the backend function completes, it will return an <code>AnyPromise</code>, allowing the UI code to continue immediately:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-swift" data-lang="swift"><span style="display:flex;"><span>showPromisingLoadingOverlay(overlay, headlineView:Text(<span style="color:#e6db74">&#34;Removing avatar...&#34;</span>), descriptionView:Text(<span style="color:#e6db74">&#34;&#34;</span>)) {
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// this returns an AnyPromise used by the loading overly to hide itself once it gets resolved</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">self</span>.account.mucProcessor.publishAvatar(<span style="color:#66d9ef">nil</span>, forMuc: contact.contactJid)
-</span></span><span style="display:flex;"><span>}
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-swift" data-lang="swift"><span style="display:flex"><span>showPromisingLoadingOverlay(overlay, headlineView:Text(<span style="color:#e6db74">&#34;Removing avatar...&#34;</span>), descriptionView:Text(<span style="color:#e6db74">&#34;&#34;</span>)) {
+</span></span><span style="display:flex"><span>    <span style="color:#75715e">// this returns an AnyPromise used by the loading overly to hide itself once it gets resolved</span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">self</span>.account.mucProcessor.publishAvatar(<span style="color:#66d9ef">nil</span>, forMuc: contact.contactJid)
+</span></span><span style="display:flex"><span>}
 </span></span></code></pre></div><h4 id="2-core-code-creates-promise"><a href="https://github.com/monal-im/Monal/blob/c20c9f9968109f0652bf640804b852f143bd5000/Monal/Classes/MLMucProcessor.m#L1292">(2) Core code creates promise</a></h4>
 <p>The core code creates an <code>MLPromise</code>:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>-(AnyPromise<span style="color:#f92672">*</span>) <span style="color:#a6e22e">publishAvatar:</span>(UIImage<span style="color:#f92672">*</span> _Nullable) image <span style="color:#a6e22e">forMuc:</span>(NSString<span style="color:#f92672">*</span>) room
-</span></span><span style="display:flex;"><span>{
-</span></span><span style="display:flex;"><span>    MLPromise<span style="color:#f92672">*</span> promise <span style="color:#f92672">=</span> [MLPromise new];
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// ...
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>-(AnyPromise<span style="color:#f92672">*</span>) <span style="color:#a6e22e">publishAvatar:</span>(UIImage<span style="color:#f92672">*</span> _Nullable) image <span style="color:#a6e22e">forMuc:</span>(NSString<span style="color:#f92672">*</span>) room
+</span></span><span style="display:flex"><span>{
+</span></span><span style="display:flex"><span>    MLPromise<span style="color:#f92672">*</span> promise <span style="color:#f92672">=</span> [MLPromise new];
+</span></span><span style="display:flex"><span>    <span style="color:#75715e">// ...
 </span></span></span></code></pre></div><h4 id="3-core-code-creates-handler-and-4-sends-iq"><a href="https://github.com/monal-im/Monal/blob/c20c9f9968109f0652bf640804b852f143bd5000/Monal/Classes/MLMucProcessor.m#L1299">(3) Core code creates handler and (4) sends IQ</a></h4>
 <p>The core code creates a new handler, and passes the <code>MLPromise</code> to it as an argument. Recall that <a href="https://github.com/monal-im/Monal/wiki/Handler-Framework">handlers serialize their arguments</a> - this means that, even if the app is suspended and the handler is called in the appex, the <code>MLPromise</code> will be available.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>[_account sendIq:vcard withHandler:<span style="color:#960050;background-color:#1e0010">$</span>newHandlerWithInvalidation(self, handleAvatarPublishResult, handleAvatarPublishResultInvalidation, <span style="color:#960050;background-color:#1e0010">$</span>ID(room), <span style="color:#960050;background-color:#1e0010">$</span>ID(promise))];
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>[_account sendIq:vcard withHandler:<span style="color:#960050;background-color:#1e0010">$</span>newHandlerWithInvalidation(self, handleAvatarPublishResult, handleAvatarPublishResultInvalidation, <span style="color:#960050;background-color:#1e0010">$</span>ID(room), <span style="color:#960050;background-color:#1e0010">$</span>ID(promise))];
 </span></span></code></pre></div><h4 id="5-promise-returned-to-ui"><a href="https://github.com/monal-im/Monal/blob/c20c9f9968109f0652bf640804b852f143bd5000/Monal/Classes/MLMucProcessor.m#L1300">(5) Promise returned to UI</a></h4>
 <p>Internally, the <code>MLPromise</code> has created an <code>AnyPromise</code>. This is a type provided by PromiseKit that can be returned directly to the UI, and that the SwiftUI code understands. It gets returned to the UI code.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span><span style="color:#66d9ef">return</span> [promise toAnyPromise];
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span><span style="color:#66d9ef">return</span> [promise toAnyPromise];
 </span></span></code></pre></div><h4 id="6-xmpp-server-provides-response">(6) XMPP server provides response</h4>
 <p>This happens on the server side and is not relevant to Monal.</p>
 <p>However, while waiting for the response, the user puts the app into the background, and the app gets suspended.</p>
 <h4 id="7-handler-resolves-promise"><a href="https://github.com/monal-im/Monal/blob/c20c9f9968109f0652bf640804b852f143bd5000/Monal/Classes/MLMucProcessor.m#L1330">(7) Handler resolves promise</a></h4>
 <p>Now, the response from the server activates the appex, since the app was suspended.</p>
 <p>The handler is called with the response from the server. It resolves the promise (via either <code>reject</code> or <code>fulfill</code>) - passing that response to the promise.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>instance_handler(handleAvatarPublishResult, account.mucProcessor, <span style="color:#960050;background-color:#1e0010">$$</span>ID(xmpp<span style="color:#f92672">*</span>, account), <span style="color:#960050;background-color:#1e0010">$$</span>ID(XMPPIQ<span style="color:#f92672">*</span>, iqNode), <span style="color:#960050;background-color:#1e0010">$$</span>ID(MLPromise<span style="color:#f92672">*</span>, promise))
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>([iqNode check:<span style="color:#e6db74">@&#34;/&lt;type=error&gt;&#34;</span>])
-</span></span><span style="display:flex;"><span>    {
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// ...
-</span></span></span><span style="display:flex;"><span>        [promise reject:error];
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// ...
-</span></span></span><span style="display:flex;"><span>    }
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// ...
-</span></span></span><span style="display:flex;"><span>    [promise fulfill:nil];
-</span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>instance_handler(handleAvatarPublishResult, account.mucProcessor, <span style="color:#960050;background-color:#1e0010">$$</span>ID(xmpp<span style="color:#f92672">*</span>, account), <span style="color:#960050;background-color:#1e0010">$$</span>ID(XMPPIQ<span style="color:#f92672">*</span>, iqNode), <span style="color:#960050;background-color:#1e0010">$$</span>ID(MLPromise<span style="color:#f92672">*</span>, promise))
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">if</span>([iqNode check:<span style="color:#e6db74">@&#34;/&lt;type=error&gt;&#34;</span>])
+</span></span><span style="display:flex"><span>    {
+</span></span><span style="display:flex"><span>        <span style="color:#75715e">// ...
+</span></span></span><span style="display:flex"><span>        [promise reject:error];
+</span></span><span style="display:flex"><span>        <span style="color:#75715e">// ...
+</span></span></span><span style="display:flex"><span>    }
+</span></span><span style="display:flex"><span>    <span style="color:#75715e">// ...
+</span></span></span><span style="display:flex"><span>    [promise fulfill:nil];
+</span></span><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>
 </span></span></code></pre></div><h4 id="8-promise-waits-until-app-is-open"><a href="https://github.com/monal-im/Monal/blob/c20c9f9968109f0652bf640804b852f143bd5000/Monal/Classes/MLPromise.m#L42">(8) Promise waits until app is open</a></h4>
 <p>If the promise had been resolved from the app, it could have been consumed immediately. However, since it was resolved from the appex, the <code>AnyPromise</code> was not available to call at that time.</p>
 <p>Therefore, the promise does not consume itself yet - it instead waits for the app to return to active state.</p>
 <p>This waiting is performed by the following observer - whenever either the app or appex is unfrozen, the <code>deserialize</code> method is called:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>-(<span style="color:#66d9ef">instancetype</span>) <span style="color:#a6e22e">init</span>
-</span></span><span style="display:flex;"><span>{
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// ...
-</span></span></span><span style="display:flex;"><span>    [[NSNotificationCenter defaultCenter] addObserver:self selector:<span style="color:#66d9ef">@selector</span>(deserialize) name:kMonalUnfrozen object:nil];
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// ...
-</span></span></span><span style="display:flex;"><span>}
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>-(<span style="color:#66d9ef">instancetype</span>) <span style="color:#a6e22e">init</span>
+</span></span><span style="display:flex"><span>{
+</span></span><span style="display:flex"><span>    <span style="color:#75715e">// ...
+</span></span></span><span style="display:flex"><span>    [[NSNotificationCenter defaultCenter] addObserver:self selector:<span style="color:#66d9ef">@selector</span>(deserialize) name:kMonalUnfrozen object:nil];
+</span></span><span style="display:flex"><span>    <span style="color:#75715e">// ...
+</span></span></span><span style="display:flex"><span>}
 </span></span></code></pre></div><p><code>deserialize</code> calls <code>attemptConsume</code> on each run. <code>attemptConsume</code> checks if we are inside the appex (in which case we do not consume the promise), and only if we are inside the app does it consume the promise:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>-(<span style="color:#66d9ef">void</span>) <span style="color:#a6e22e">attemptConsume</span>
-</span></span><span style="display:flex;"><span>{
-</span></span><span style="display:flex;"><span>    DDLogDebug(<span style="color:#e6db74">@&#34;Intend to consume promise %@ with uuid %@ and argument %@&#34;</span>, self, self.uuid, self.resolvedArgument);
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>([HelperTools isAppExtension])
-</span></span><span style="display:flex;"><span>    {
-</span></span><span style="display:flex;"><span>        DDLogDebug(<span style="color:#e6db74">@&#34;Not consuming promise %@ with uuid %@ as we are in the app extension&#34;</span>, self, self.uuid);
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span>;
-</span></span><span style="display:flex;"><span>    }
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// ...
-</span></span></span><span style="display:flex;"><span>}
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>-(<span style="color:#66d9ef">void</span>) <span style="color:#a6e22e">attemptConsume</span>
+</span></span><span style="display:flex"><span>{
+</span></span><span style="display:flex"><span>    DDLogDebug(<span style="color:#e6db74">@&#34;Intend to consume promise %@ with uuid %@ and argument %@&#34;</span>, self, self.uuid, self.resolvedArgument);
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">if</span>([HelperTools isAppExtension])
+</span></span><span style="display:flex"><span>    {
+</span></span><span style="display:flex"><span>        DDLogDebug(<span style="color:#e6db74">@&#34;Not consuming promise %@ with uuid %@ as we are in the app extension&#34;</span>, self, self.uuid);
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">return</span>;
+</span></span><span style="display:flex"><span>    }
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#75715e">// ...
+</span></span></span><span style="display:flex"><span>}
 </span></span></code></pre></div><p>Note that both <code>reject</code> and <code>fulfill</code> also call <code>attemptConsume</code> after resolving the promise. This would let the promise be consumed immediately if we are inside the app instead of the appex.</p>
 <h4 id="9-promise-consumes-ui-promise"><a href="https://github.com/monal-im/Monal/blob/c20c9f9968109f0652bf640804b852f143bd5000/Monal/Classes/MLPromise.m#L154">(9) Promise consumes UI promise</a></h4>
 <p>Once we progress past the checks in <code>attemptConsume</code>, we finally consume the promise by calling the <code>resolve</code> callback tied to the PromiseKit <code>AnyPromise</code> returned earlier. This in turn prompts the UI to hide the loading overlay.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>-(<span style="color:#66d9ef">void</span>) <span style="color:#a6e22e">attemptConsume</span>
-</span></span><span style="display:flex;"><span>{
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// ...
-</span></span></span><span style="display:flex;"><span>    PMKResolver resolve <span style="color:#f92672">=</span> _resolvers[self.uuid];
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// ...
-</span></span></span><span style="display:flex;"><span>    resolve(self.resolvedArgument);
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// ...
-</span></span></span><span style="display:flex;"><span>}
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>-(<span style="color:#66d9ef">void</span>) <span style="color:#a6e22e">attemptConsume</span>
+</span></span><span style="display:flex"><span>{
+</span></span><span style="display:flex"><span>    <span style="color:#75715e">// ...
+</span></span></span><span style="display:flex"><span>    PMKResolver resolve <span style="color:#f92672">=</span> _resolvers[self.uuid];
+</span></span><span style="display:flex"><span>    <span style="color:#75715e">// ...
+</span></span></span><span style="display:flex"><span>    resolve(self.resolvedArgument);
+</span></span><span style="display:flex"><span>    <span style="color:#75715e">// ...
+</span></span></span><span style="display:flex"><span>}
 </span></span></code></pre></div>]]></content:encoded></item><item><title>Monal Internals - XML Query Language</title><link>https://monal-im.github.io/monal-im.org/site/post/00014-monal-internals-xml-query-language/</link><pubDate>Mon, 09 Sep 2024 00:00:00 +0000</pubDate><guid>https://monal-im.github.io/monal-im.org/site/post/00014-monal-internals-xml-query-language/</guid><description>&lt;p&gt;In this new series, I want to shine some light onto specific parts of Monal&amp;rsquo;s internals. It&amp;rsquo;s dedicated to programmers or people curious about how Monal works internally. If you want to give some feedback, feel free to send an email to &lt;a href="mailto:thilo@monal-im.org"&gt;thilo@monal-im.org&lt;/a&gt;&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;Other articles in this series:&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;
@@ -270,26 +270,26 @@ This class therefore provides some methods for creating such elements as well as
 In this chapter I want to briefly introduce some parts of the <code>MLXMLNode</code> interface before diving into our XML Query Language in the next chapter.</p>
 <h2 id="creating-an-mlxmlnode">Creating an <code>MLXMLNode</code></h2>
 <p>There are several initializers for <code>MLXMLNode</code>:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">initWithElement:</span>(NSString<span style="color:#f92672">*</span>) element;
-</span></span><span style="display:flex;"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">initWithElement:</span>(NSString<span style="color:#f92672">*</span>) element <span style="color:#a6e22e">andNamespace:</span>(NSString<span style="color:#f92672">*</span>) xmlns;
-</span></span><span style="display:flex;"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">initWithElement:</span>(NSString<span style="color:#f92672">*</span>) element <span style="color:#a6e22e">andNamespace:</span>(NSString<span style="color:#f92672">*</span>) xmlns <span style="color:#a6e22e">withAttributes:</span>(NSDictionary<span style="color:#f92672">*</span>) attributes <span style="color:#a6e22e">andChildren:</span>(NSArray<span style="color:#f92672">*</span>) children <span style="color:#a6e22e">andData:</span>(NSString<span style="color:#f92672">*</span> _Nullable) data;
-</span></span><span style="display:flex;"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">initWithElement:</span>(NSString<span style="color:#f92672">*</span>) element <span style="color:#a6e22e">withAttributes:</span>(NSDictionary<span style="color:#f92672">*</span>) attributes <span style="color:#a6e22e">andChildren:</span>(NSArray<span style="color:#f92672">*</span>) children <span style="color:#a6e22e">andData:</span>(NSString<span style="color:#f92672">*</span> _Nullable) data;
-</span></span><span style="display:flex;"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">initWithElement:</span>(NSString<span style="color:#f92672">*</span>) element <span style="color:#a6e22e">andData:</span>(NSString<span style="color:#f92672">*</span> _Nullable) data;
-</span></span><span style="display:flex;"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">initWithElement:</span>(NSString<span style="color:#f92672">*</span>) element <span style="color:#a6e22e">andNamespace:</span>(NSString<span style="color:#f92672">*</span>) xmlns <span style="color:#a6e22e">andData:</span>(NSString<span style="color:#f92672">*</span> _Nullable) data;
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">initWithElement:</span>(NSString<span style="color:#f92672">*</span>) element;
+</span></span><span style="display:flex"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">initWithElement:</span>(NSString<span style="color:#f92672">*</span>) element <span style="color:#a6e22e">andNamespace:</span>(NSString<span style="color:#f92672">*</span>) xmlns;
+</span></span><span style="display:flex"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">initWithElement:</span>(NSString<span style="color:#f92672">*</span>) element <span style="color:#a6e22e">andNamespace:</span>(NSString<span style="color:#f92672">*</span>) xmlns <span style="color:#a6e22e">withAttributes:</span>(NSDictionary<span style="color:#f92672">*</span>) attributes <span style="color:#a6e22e">andChildren:</span>(NSArray<span style="color:#f92672">*</span>) children <span style="color:#a6e22e">andData:</span>(NSString<span style="color:#f92672">*</span> _Nullable) data;
+</span></span><span style="display:flex"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">initWithElement:</span>(NSString<span style="color:#f92672">*</span>) element <span style="color:#a6e22e">withAttributes:</span>(NSDictionary<span style="color:#f92672">*</span>) attributes <span style="color:#a6e22e">andChildren:</span>(NSArray<span style="color:#f92672">*</span>) children <span style="color:#a6e22e">andData:</span>(NSString<span style="color:#f92672">*</span> _Nullable) data;
+</span></span><span style="display:flex"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">initWithElement:</span>(NSString<span style="color:#f92672">*</span>) element <span style="color:#a6e22e">andData:</span>(NSString<span style="color:#f92672">*</span> _Nullable) data;
+</span></span><span style="display:flex"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">initWithElement:</span>(NSString<span style="color:#f92672">*</span>) element <span style="color:#a6e22e">andNamespace:</span>(NSString<span style="color:#f92672">*</span>) xmlns <span style="color:#a6e22e">andData:</span>(NSString<span style="color:#f92672">*</span> _Nullable) data;
 </span></span></code></pre></div><p>The initializers not taking a namespace argument will create XML nodes that automatically inherit the namespace of their containing node, once added to a tree of XML nodes.</p>
 <p>When nesting <code>MLXMLNode</code>s , it looks like this:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>MLXMLNode<span style="color:#f92672">*</span> exampleNode <span style="color:#f92672">=</span> [[MLXMLNode alloc] initWithElement:<span style="color:#e6db74">@&#34;credentials&#34;</span> andNamespace:<span style="color:#e6db74">@&#34;urn:xmpp:extdisco:2&#34;</span> withAttributes:<span style="color:#ae81ff">@{}</span> andChildren:<span style="color:#ae81ff">@[</span>
-</span></span><span style="display:flex;"><span>    [[MLXMLNode alloc] initWithElement:<span style="color:#e6db74">@&#34;service&#34;</span>  withAttributes:<span style="color:#ae81ff">@{</span>
-</span></span><span style="display:flex;"><span>        <span style="color:#e6db74">@&#34;type&#34;</span><span style="color:#f92672">:</span> service[<span style="color:#e6db74">@&#34;type&#34;</span>],
-</span></span><span style="display:flex;"><span>        <span style="color:#e6db74">@&#34;host&#34;</span><span style="color:#f92672">:</span> service[<span style="color:#e6db74">@&#34;host&#34;</span>],
-</span></span><span style="display:flex;"><span>        <span style="color:#e6db74">@&#34;port&#34;</span><span style="color:#f92672">:</span> service[<span style="color:#e6db74">@&#34;port&#34;</span>],
-</span></span><span style="display:flex;"><span>    <span style="color:#ae81ff">}</span> andChildren:<span style="color:#ae81ff">@[]</span> andData:nil]
-</span></span><span style="display:flex;"><span><span style="color:#ae81ff">]</span> andData:nil]
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>MLXMLNode<span style="color:#f92672">*</span> exampleNode <span style="color:#f92672">=</span> [[MLXMLNode alloc] initWithElement:<span style="color:#e6db74">@&#34;credentials&#34;</span> andNamespace:<span style="color:#e6db74">@&#34;urn:xmpp:extdisco:2&#34;</span> withAttributes:<span style="color:#ae81ff">@{}</span> andChildren:<span style="color:#ae81ff">@[</span>
+</span></span><span style="display:flex"><span>    [[MLXMLNode alloc] initWithElement:<span style="color:#e6db74">@&#34;service&#34;</span>  withAttributes:<span style="color:#ae81ff">@{</span>
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">@&#34;type&#34;</span><span style="color:#f92672">:</span> service[<span style="color:#e6db74">@&#34;type&#34;</span>],
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">@&#34;host&#34;</span><span style="color:#f92672">:</span> service[<span style="color:#e6db74">@&#34;host&#34;</span>],
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">@&#34;port&#34;</span><span style="color:#f92672">:</span> service[<span style="color:#e6db74">@&#34;port&#34;</span>],
+</span></span><span style="display:flex"><span>    <span style="color:#ae81ff">}</span> andChildren:<span style="color:#ae81ff">@[]</span> andData:nil]
+</span></span><span style="display:flex"><span><span style="color:#ae81ff">]</span> andData:nil]
 </span></span></code></pre></div><h2 id="querying-a-possibly-nested-mlxmlnode">Querying a (possibly nested) <code>MLXMLNode</code></h2>
 <p>All XML queries are implemented as an interface of <code>MLXMLNode</code> as well. For XML queries this class has three different methods:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>-(NSArray<span style="color:#f92672">*</span>) <span style="color:#a6e22e">find:</span>(NSString<span style="color:#f92672">*</span> _Nonnull) queryString, ... NS_FORMAT_FUNCTION(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>);
-</span></span><span style="display:flex;"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">findFirst:</span>(NSString<span style="color:#f92672">*</span> _Nonnull) queryString, ... NS_FORMAT_FUNCTION(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>);
-</span></span><span style="display:flex;"><span>-(<span style="color:#66d9ef">BOOL</span>) <span style="color:#a6e22e">check:</span>(NSString<span style="color:#f92672">*</span> _Nonnull) queryString, ... NS_FORMAT_FUNCTION(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>);
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>-(NSArray<span style="color:#f92672">*</span>) <span style="color:#a6e22e">find:</span>(NSString<span style="color:#f92672">*</span> _Nonnull) queryString, ... NS_FORMAT_FUNCTION(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>);
+</span></span><span style="display:flex"><span>-(<span style="color:#66d9ef">id</span>) <span style="color:#a6e22e">findFirst:</span>(NSString<span style="color:#f92672">*</span> _Nonnull) queryString, ... NS_FORMAT_FUNCTION(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>);
+</span></span><span style="display:flex"><span>-(<span style="color:#66d9ef">BOOL</span>) <span style="color:#a6e22e">check:</span>(NSString<span style="color:#f92672">*</span> _Nonnull) queryString, ... NS_FORMAT_FUNCTION(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>);
 </span></span></code></pre></div><p><code>find:</code> will return an <code>NSArray</code> listing all results matching your query, <code>findFirst:</code> will only return the first result of your query (or nil if the resulting <code>NSArray</code> was empty). This should be used, if you are certain that there should only be one element matching (or none at all). <code>check:</code> can be used to determine if <code>find:</code> would return an empty <code>NSArray</code>.</p>
 <p>All three methods take a string argument possibly containing <code>printf</code>-style format specifiers including the <code>%@</code> specifier as supported by <code>NSString stringWithFormat:</code> and a variable argument list for providing the values for these format specifiers.</p>
 <h1 id="the-query-language">The Query Language</h1>
@@ -308,23 +308,23 @@ The special wildcard value <code>*</code> for element name or namespace mean &ld
 <p><strong><em>Note:</em></strong> Not using an extraction command (see the next chapter below) will return the matching <code>MLXMLNode</code>s <em>as reference</em>. Changing the attributes etc. of that reference will change the original <code>MLXMLNode</code> in the XML tree it is part of.
 If you don&rsquo;t want that, you&rsquo;ll have to call <code>copy</code> on the returned <code>MLXMLNode</code>s to decouple them from their original.</p>
 <p><strong>Example 0:</strong></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-xml" data-lang="xml"><span style="display:flex;"><span><span style="color:#f92672">&lt;message</span> <span style="color:#a6e22e">from=</span><span style="color:#e6db74">&#39;test@example.org&#39;</span> <span style="color:#a6e22e">id=</span><span style="color:#e6db74">&#39;some_id&#39;</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;jabber:client&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;body&gt;</span>Message text<span style="color:#f92672">&lt;/body&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;body</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:some:different:namespace&#39;</span><span style="color:#f92672">&gt;</span>This will NOT be used<span style="color:#f92672">&lt;/body&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/message&gt;</span>
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>MLXMLNode<span style="color:#f92672">*</span> message <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
-</span></span><span style="display:flex;"><span>NSArray<span style="color:#f92672">&lt;</span>NSString<span style="color:#f92672">*&gt;*</span> bodyStrings <span style="color:#f92672">=</span> [message find:<span style="color:#e6db74">@&#34;body#&#34;</span>];
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>MLAssert(bodyStrings.count <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">@&#34;Only one body text should be returned!&#34;</span>);
-</span></span><span style="display:flex;"><span>MLAssert([bodyStrings[<span style="color:#ae81ff">0</span>] isEqualToString:<span style="color:#e6db74">@&#34;Message text&#34;</span>, <span style="color:#e6db74">@&#34;The body with inherited namespace &#39;jabber:client&#39; should be used!&#34;</span>);
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-xml" data-lang="xml"><span style="display:flex"><span><span style="color:#f92672">&lt;message</span> <span style="color:#a6e22e">from=</span><span style="color:#e6db74">&#39;test@example.org&#39;</span> <span style="color:#a6e22e">id=</span><span style="color:#e6db74">&#39;some_id&#39;</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;jabber:client&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;body&gt;</span>Message text<span style="color:#f92672">&lt;/body&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;body</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:some:different:namespace&#39;</span><span style="color:#f92672">&gt;</span>This will NOT be used<span style="color:#f92672">&lt;/body&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/message&gt;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>MLXMLNode<span style="color:#f92672">*</span> message <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
+</span></span><span style="display:flex"><span>NSArray<span style="color:#f92672">&lt;</span>NSString<span style="color:#f92672">*&gt;*</span> bodyStrings <span style="color:#f92672">=</span> [message find:<span style="color:#e6db74">@&#34;body#&#34;</span>];
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>MLAssert(bodyStrings.count <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">@&#34;Only one body text should be returned!&#34;</span>);
+</span></span><span style="display:flex"><span>MLAssert([bodyStrings[<span style="color:#ae81ff">0</span>] isEqualToString:<span style="color:#e6db74">@&#34;Message text&#34;</span>, <span style="color:#e6db74">@&#34;The body with inherited namespace &#39;jabber:client&#39; should be used!&#34;</span>);
 </span></span></code></pre></div><p><strong>Example 1:</strong></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-xml" data-lang="xml"><span style="display:flex;"><span><span style="color:#f92672">&lt;message</span> <span style="color:#a6e22e">from=</span><span style="color:#e6db74">&#39;test@example.org&#39;</span> <span style="color:#a6e22e">id=</span><span style="color:#e6db74">&#39;some_id&#39;</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;jabber:client&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;body&gt;</span>Message text<span style="color:#f92672">&lt;/body&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/message&gt;</span>
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>MLXMLNode<span style="color:#f92672">*</span> message <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
-</span></span><span style="display:flex;"><span>NSString<span style="color:#f92672">*</span> messageId <span style="color:#f92672">=</span> [message findFirst:<span style="color:#e6db74">@&#34;/@id&#34;</span>];
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>MLAssert([messageId isEqualToString:<span style="color:#e6db74">@&#34;some_id&#34;</span>, <span style="color:#e6db74">@&#34;The extracted message id should be &#39;some_id&#39;!&#34;</span>);
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-xml" data-lang="xml"><span style="display:flex"><span><span style="color:#f92672">&lt;message</span> <span style="color:#a6e22e">from=</span><span style="color:#e6db74">&#39;test@example.org&#39;</span> <span style="color:#a6e22e">id=</span><span style="color:#e6db74">&#39;some_id&#39;</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;jabber:client&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;body&gt;</span>Message text<span style="color:#f92672">&lt;/body&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/message&gt;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>MLXMLNode<span style="color:#f92672">*</span> message <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
+</span></span><span style="display:flex"><span>NSString<span style="color:#f92672">*</span> messageId <span style="color:#f92672">=</span> [message findFirst:<span style="color:#e6db74">@&#34;/@id&#34;</span>];
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>MLAssert([messageId isEqualToString:<span style="color:#e6db74">@&#34;some_id&#34;</span>, <span style="color:#e6db74">@&#34;The extracted message id should be &#39;some_id&#39;!&#34;</span>);
 </span></span></code></pre></div><h3 id="more-selection-criteria">More selection criteria</h3>
 <ul>
 <li><strong>Not element name:</strong><br>
@@ -335,24 +335,24 @@ If you want to select XML nodes on the basis of their XML attributes, you can li
 To select XML nodes on the basis of their XML attributes, but using a regular expression, you&rsquo;ll have to use <code>attributeName~regex</code> pairs inside <code>&lt; &gt;</code>. No format string specifiers will be replaced inside your regular expression following the <code>~</code>. You&rsquo;ll have to use <code>^</code> and <code>$</code> to match begin and end of the attribute value yourself, e.g. <code>&lt;attributeName~.&gt;</code> will match all attribute values having <strong>at least</strong> one character, while <code>&lt;attributeName~^.$&gt;</code> will match all attribute values having <strong>exactly</strong> one character.</li>
 </ul>
 <p><strong>Example 2:</strong></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-xml" data-lang="xml"><span style="display:flex;"><span><span style="color:#f92672">&lt;stream:error&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;not-well-formed</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:ietf:params:xml:ns:xmpp-streams&#39;</span><span style="color:#f92672">/&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;text</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:ietf:params:xml:ns:xmpp-streams&#39;</span><span style="color:#f92672">&gt;</span>Some descriptive Text...<span style="color:#f92672">&lt;/text&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/stream:error&gt;</span>
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>MLXMLNode<span style="color:#f92672">*</span> streamError <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
-</span></span><span style="display:flex;"><span>NSString<span style="color:#f92672">*</span> errorReason <span style="color:#f92672">=</span> [streamError findFirst:<span style="color:#e6db74">@&#34;{urn:ietf:params:xml:ns:xmpp-streams}!text$&#34;</span>];
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>MLAssert([errorReason isEqualToString:<span style="color:#e6db74">@&#34;not-well-formed&#34;</span>], <span style="color:#e6db74">@&#34;The extracted error should be &#39;not-well-formed&#39;!&#34;</span>);
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-xml" data-lang="xml"><span style="display:flex"><span><span style="color:#f92672">&lt;stream:error&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;not-well-formed</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:ietf:params:xml:ns:xmpp-streams&#39;</span><span style="color:#f92672">/&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;text</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:ietf:params:xml:ns:xmpp-streams&#39;</span><span style="color:#f92672">&gt;</span>Some descriptive Text...<span style="color:#f92672">&lt;/text&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/stream:error&gt;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>MLXMLNode<span style="color:#f92672">*</span> streamError <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
+</span></span><span style="display:flex"><span>NSString<span style="color:#f92672">*</span> errorReason <span style="color:#f92672">=</span> [streamError findFirst:<span style="color:#e6db74">@&#34;{urn:ietf:params:xml:ns:xmpp-streams}!text$&#34;</span>];
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>MLAssert([errorReason isEqualToString:<span style="color:#e6db74">@&#34;not-well-formed&#34;</span>], <span style="color:#e6db74">@&#34;The extracted error should be &#39;not-well-formed&#39;!&#34;</span>);
 </span></span></code></pre></div><p><strong>Example 3 (also using an extraction command, see below):</strong></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-xml" data-lang="xml"><span style="display:flex;"><span><span style="color:#f92672">&lt;iq</span> <span style="color:#a6e22e">id=</span><span style="color:#e6db74">&#39;605818D4-4D16-4ACC-B003-BFA3E11849E1&#39;</span> <span style="color:#a6e22e">to=</span><span style="color:#e6db74">&#39;user@example.com/Monal-iOS.15e153a8&#39;</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;jabber:client&#39;</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;result&#39;</span> <span style="color:#a6e22e">from=</span><span style="color:#e6db74">&#39;asdkjfhskdf@messaging.one&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;pubsub</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;http://jabber.org/protocol/pubsub&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>        <span style="color:#f92672">&lt;subscription</span> <span style="color:#a6e22e">node=</span><span style="color:#e6db74">&#39;eu.siacs.conversations.axolotl.devicelist&#39;</span> <span style="color:#a6e22e">subid=</span><span style="color:#e6db74">&#39;6795F13596465&#39;</span> <span style="color:#a6e22e">subscription=</span><span style="color:#e6db74">&#39;subscribed&#39;</span> <span style="color:#a6e22e">jid=</span><span style="color:#e6db74">&#39;user@example.com&#39;</span><span style="color:#f92672">/&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;/pubsub&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/iq&gt;</span>
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>MLXMLNode<span style="color:#f92672">*</span> iq <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
-</span></span><span style="display:flex;"><span>NSString<span style="color:#f92672">*</span> subscriptionStatus <span style="color:#f92672">=</span> [iq findFirst:<span style="color:#e6db74">@&#34;/&lt;type=result&gt;/{http://jabber.org/protocol/pubsub}pubsub/subscription&lt;node=%@&gt;&lt;jid=%@&gt;@subscription&#34;</span>, <span style="color:#e6db74">@&#34;eu.siacs.conversations.axolotl.devicelist&#34;</span>, <span style="color:#e6db74">@&#34;user@example.com&#34;</span>];
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>MLAssert([subscriptionStatus isEqualToString:<span style="color:#e6db74">@&#34;subscribed&#34;</span>], <span style="color:#e6db74">@&#34;The extracted value of the subscription attribute should be &#39;subscribed&#39;!&#34;</span>);
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-xml" data-lang="xml"><span style="display:flex"><span><span style="color:#f92672">&lt;iq</span> <span style="color:#a6e22e">id=</span><span style="color:#e6db74">&#39;605818D4-4D16-4ACC-B003-BFA3E11849E1&#39;</span> <span style="color:#a6e22e">to=</span><span style="color:#e6db74">&#39;user@example.com/Monal-iOS.15e153a8&#39;</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;jabber:client&#39;</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;result&#39;</span> <span style="color:#a6e22e">from=</span><span style="color:#e6db74">&#39;asdkjfhskdf@messaging.one&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;pubsub</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;http://jabber.org/protocol/pubsub&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>        <span style="color:#f92672">&lt;subscription</span> <span style="color:#a6e22e">node=</span><span style="color:#e6db74">&#39;eu.siacs.conversations.axolotl.devicelist&#39;</span> <span style="color:#a6e22e">subid=</span><span style="color:#e6db74">&#39;6795F13596465&#39;</span> <span style="color:#a6e22e">subscription=</span><span style="color:#e6db74">&#39;subscribed&#39;</span> <span style="color:#a6e22e">jid=</span><span style="color:#e6db74">&#39;user@example.com&#39;</span><span style="color:#f92672">/&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;/pubsub&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/iq&gt;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>MLXMLNode<span style="color:#f92672">*</span> iq <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
+</span></span><span style="display:flex"><span>NSString<span style="color:#f92672">*</span> subscriptionStatus <span style="color:#f92672">=</span> [iq findFirst:<span style="color:#e6db74">@&#34;/&lt;type=result&gt;/{http://jabber.org/protocol/pubsub}pubsub/subscription&lt;node=%@&gt;&lt;jid=%@&gt;@subscription&#34;</span>, <span style="color:#e6db74">@&#34;eu.siacs.conversations.axolotl.devicelist&#34;</span>, <span style="color:#e6db74">@&#34;user@example.com&#34;</span>];
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>MLAssert([subscriptionStatus isEqualToString:<span style="color:#e6db74">@&#34;subscribed&#34;</span>], <span style="color:#e6db74">@&#34;The extracted value of the subscription attribute should be &#39;subscribed&#39;!&#34;</span>);
 </span></span></code></pre></div><h2 id="extraction-commands">Extraction Commands</h2>
 <p>An extraction command can be appended to the last path segment. Without those extraction commands, <code>find:</code> will return the full <code>MLXMLNode</code> matching the selection criteria of the XML query. If you rather want to read a special attribute, element value etc. of the full XML node, you&rsquo;ll have to use one of the extractions commands below</p>
 <ul>
@@ -388,26 +388,26 @@ This will try to parse the given <code>NSString</code> into an <code>NSUUID</cod
 This will do the same as the <code>uuid</code> conversion command for valid uuid strings, but use the <code>HelperTools</code>method <code>stringToUUID</code> to cast any other given string to a UUIDv4 by hashing it using SHA256 and arranging the result to resemble a valid UUIDv4.</li>
 </ul>
 <p><strong>Example 4 (attribute extraction command together with a <code>bool</code> conversion command):</strong></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-xml" data-lang="xml"><span style="display:flex;"><span><span style="color:#f92672">&lt;iq</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;result&#39;</span> <span style="color:#a6e22e">id=</span><span style="color:#e6db74">&#39;juliet1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;fin</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:mam:2&#39;</span> <span style="color:#a6e22e">complete=</span><span style="color:#e6db74">&#39;true&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;set</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;http://jabber.org/protocol/rsm&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&lt;first</span> <span style="color:#a6e22e">index=</span><span style="color:#e6db74">&#39;0&#39;</span><span style="color:#f92672">&gt;</span>28482-98726-73623<span style="color:#f92672">&lt;/first&gt;</span>
-</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&lt;last&gt;</span>09af3-cc343-b409f<span style="color:#f92672">&lt;/last&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;/set&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;/fin&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/iq&gt;</span>
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>MLXMLNode<span style="color:#f92672">*</span> iqNode <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span>([[iqNode findFirst:<span style="color:#e6db74">@&#34;{urn:xmpp:mam:2}fin@complete|bool&#34;</span>] boolValue])
-</span></span><span style="display:flex;"><span>    DDLogInfo(<span style="color:#e6db74">@&#34;Mam query finished&#34;</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-xml" data-lang="xml"><span style="display:flex"><span><span style="color:#f92672">&lt;iq</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;result&#39;</span> <span style="color:#a6e22e">id=</span><span style="color:#e6db74">&#39;juliet1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;fin</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:mam:2&#39;</span> <span style="color:#a6e22e">complete=</span><span style="color:#e6db74">&#39;true&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;set</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;http://jabber.org/protocol/rsm&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>      <span style="color:#f92672">&lt;first</span> <span style="color:#a6e22e">index=</span><span style="color:#e6db74">&#39;0&#39;</span><span style="color:#f92672">&gt;</span>28482-98726-73623<span style="color:#f92672">&lt;/first&gt;</span>
+</span></span><span style="display:flex"><span>      <span style="color:#f92672">&lt;last&gt;</span>09af3-cc343-b409f<span style="color:#f92672">&lt;/last&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;/set&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;/fin&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/iq&gt;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>MLXMLNode<span style="color:#f92672">*</span> iqNode <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">if</span>([[iqNode findFirst:<span style="color:#e6db74">@&#34;{urn:xmpp:mam:2}fin@complete|bool&#34;</span>] boolValue])
+</span></span><span style="display:flex"><span>    DDLogInfo(<span style="color:#e6db74">@&#34;Mam query finished&#34;</span>)
 </span></span></code></pre></div><p><strong>Example 5 (attribute extraction command together with a <code>datetime</code> conversion command):</strong></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-xml" data-lang="xml"><span style="display:flex;"><span><span style="color:#f92672">&lt;message</span> <span style="color:#a6e22e">from=</span><span style="color:#e6db74">&#39;romeo@montague.net/orchard&#39;</span> <span style="color:#a6e22e">to=</span><span style="color:#e6db74">&#39;juliet@capulet.com&#39;</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;chat&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;body&gt;</span>O blessed, blessed night! I am afeard.<span style="color:#f92672">&lt;/body&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;delay</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:delay&#39;</span> <span style="color:#a6e22e">from=</span><span style="color:#e6db74">&#39;capulet.com&#39;</span> <span style="color:#a6e22e">stamp=</span><span style="color:#e6db74">&#39;2002-09-10T23:08:25Z&#39;</span><span style="color:#f92672">/&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/message&gt;</span>
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>MLXMLNode<span style="color:#f92672">*</span> messageNode <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
-</span></span><span style="display:flex;"><span>NSDate<span style="color:#f92672">*</span> delayStamp <span style="color:#f92672">=</span> [messageNode findFirst:<span style="color:#e6db74">@&#34;{urn:xmpp:delay}delay@stamp|datetime&#34;</span>];
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>MLAssert(delayStamp.timeIntervalSince1970 <span style="color:#f92672">==</span> <span style="color:#ae81ff">1031699305</span>, @The delay stamp should be <span style="color:#ae81ff">1031699305</span> seconds after the epoch<span style="color:#f92672">!</span><span style="color:#e6db74">&#34;);</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-xml" data-lang="xml"><span style="display:flex"><span><span style="color:#f92672">&lt;message</span> <span style="color:#a6e22e">from=</span><span style="color:#e6db74">&#39;romeo@montague.net/orchard&#39;</span> <span style="color:#a6e22e">to=</span><span style="color:#e6db74">&#39;juliet@capulet.com&#39;</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;chat&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;body&gt;</span>O blessed, blessed night! I am afeard.<span style="color:#f92672">&lt;/body&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;delay</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:delay&#39;</span> <span style="color:#a6e22e">from=</span><span style="color:#e6db74">&#39;capulet.com&#39;</span> <span style="color:#a6e22e">stamp=</span><span style="color:#e6db74">&#39;2002-09-10T23:08:25Z&#39;</span><span style="color:#f92672">/&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/message&gt;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>MLXMLNode<span style="color:#f92672">*</span> messageNode <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
+</span></span><span style="display:flex"><span>NSDate<span style="color:#f92672">*</span> delayStamp <span style="color:#f92672">=</span> [messageNode findFirst:<span style="color:#e6db74">@&#34;{urn:xmpp:delay}delay@stamp|datetime&#34;</span>];
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>MLAssert(delayStamp.timeIntervalSince1970 <span style="color:#f92672">==</span> <span style="color:#ae81ff">1031699305</span>, @The delay stamp should be <span style="color:#ae81ff">1031699305</span> seconds after the epoch<span style="color:#f92672">!</span><span style="color:#e6db74">&#34;);</span>
 </span></span></code></pre></div><p><strong>Some more queries as found in our codebase:</strong></p>
 <ul>
 <li><code>{urn:xmpp:jingle:1}jingle&lt;action~^session-(initiate|accept)$&gt;</code></li>
@@ -433,24 +433,24 @@ Data-Form subqueries have only two extraction commands: <code>@fieldName</code> 
 <p><strong><em>Note:</em></strong> The implementation in <code>XMPPDataForm.m</code> has many useful methods for creating and working with <a href="https://xmpp.org/extensions/xep-0004.html">XEP-0004</a> data-forms. Make sure to check out <code>XMPPDataForm.h</code> or the implementation in <code>XMPPDataForm.m</code>.</p>
 <p><strong><em>Note:</em></strong> An <code>@fieldName</code> extraction command can be used together with a conversion command, see <em>example 6</em>. Conversion commands are not allowed for <code>&amp;fieldName</code> extraction commands or data-form queries not using an extraction command at all (e.g. returning the whole data-form).</p>
 <p><strong>Example 6:</strong></p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-xml" data-lang="xml"><span style="display:flex;"><span><span style="color:#f92672">&lt;iq</span> <span style="color:#a6e22e">from=</span><span style="color:#e6db74">&#39;upload.montague.tld&#39;</span> <span style="color:#a6e22e">id=</span><span style="color:#e6db74">&#39;step_02&#39;</span> <span style="color:#a6e22e">to=</span><span style="color:#e6db74">&#39;romeo@montague.tld/garden&#39;</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;result&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;query</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;http://jabber.org/protocol/disco#info&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;identity</span> <span style="color:#a6e22e">category=</span><span style="color:#e6db74">&#39;store&#39;</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;file&#39;</span> <span style="color:#a6e22e">name=</span><span style="color:#e6db74">&#39;HTTP File Upload&#39;</span> <span style="color:#f92672">/&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;feature</span> <span style="color:#a6e22e">var=</span><span style="color:#e6db74">&#39;urn:xmpp:http:upload:0&#39;</span> <span style="color:#f92672">/&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;x</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;result&#39;</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;jabber:x:data&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&lt;field</span> <span style="color:#a6e22e">var=</span><span style="color:#e6db74">&#39;FORM_TYPE&#39;</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;hidden&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>        <span style="color:#f92672">&lt;value&gt;</span>urn:xmpp:http:upload:0<span style="color:#f92672">&lt;/value&gt;</span>
-</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&lt;/field&gt;</span>
-</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&lt;field</span> <span style="color:#a6e22e">var=</span><span style="color:#e6db74">&#39;max-file-size&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>        <span style="color:#f92672">&lt;value&gt;</span>5242880<span style="color:#f92672">&lt;/value&gt;</span>
-</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&lt;/field&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;/x&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;/query&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/iq&gt;</span>
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>MLXMLNode<span style="color:#f92672">*</span> iqNode <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
-</span></span><span style="display:flex;"><span>NSInteger uploadSize <span style="color:#f92672">=</span> [[iqNode findFirst:<span style="color:#e6db74">@&#34;{http://jabber.org/protocol/disco#info}query/</span><span style="color:#ae81ff">\\</span><span style="color:#e6db74">{urn:xmpp:http:upload:0}result@max-file-size</span><span style="color:#ae81ff">\\</span><span style="color:#e6db74">|int&#34;</span>] integerValue];
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>MLAssert(uploadSize <span style="color:#f92672">==</span> <span style="color:#ae81ff">5242880</span>, <span style="color:#e6db74">@&#34;Extracted upload size should be 5242880 bytes!&#34;</span>);
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-xml" data-lang="xml"><span style="display:flex"><span><span style="color:#f92672">&lt;iq</span> <span style="color:#a6e22e">from=</span><span style="color:#e6db74">&#39;upload.montague.tld&#39;</span> <span style="color:#a6e22e">id=</span><span style="color:#e6db74">&#39;step_02&#39;</span> <span style="color:#a6e22e">to=</span><span style="color:#e6db74">&#39;romeo@montague.tld/garden&#39;</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;result&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;query</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;http://jabber.org/protocol/disco#info&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;identity</span> <span style="color:#a6e22e">category=</span><span style="color:#e6db74">&#39;store&#39;</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;file&#39;</span> <span style="color:#a6e22e">name=</span><span style="color:#e6db74">&#39;HTTP File Upload&#39;</span> <span style="color:#f92672">/&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;feature</span> <span style="color:#a6e22e">var=</span><span style="color:#e6db74">&#39;urn:xmpp:http:upload:0&#39;</span> <span style="color:#f92672">/&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;x</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;result&#39;</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;jabber:x:data&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>      <span style="color:#f92672">&lt;field</span> <span style="color:#a6e22e">var=</span><span style="color:#e6db74">&#39;FORM_TYPE&#39;</span> <span style="color:#a6e22e">type=</span><span style="color:#e6db74">&#39;hidden&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>        <span style="color:#f92672">&lt;value&gt;</span>urn:xmpp:http:upload:0<span style="color:#f92672">&lt;/value&gt;</span>
+</span></span><span style="display:flex"><span>      <span style="color:#f92672">&lt;/field&gt;</span>
+</span></span><span style="display:flex"><span>      <span style="color:#f92672">&lt;field</span> <span style="color:#a6e22e">var=</span><span style="color:#e6db74">&#39;max-file-size&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>        <span style="color:#f92672">&lt;value&gt;</span>5242880<span style="color:#f92672">&lt;/value&gt;</span>
+</span></span><span style="display:flex"><span>      <span style="color:#f92672">&lt;/field&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;/x&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;/query&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/iq&gt;</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>MLXMLNode<span style="color:#f92672">*</span> iqNode <span style="color:#f92672">=</span> <span style="color:#f92672">&lt;</span>the stanza above as MLXMLNode tree<span style="color:#f92672">&gt;</span>;
+</span></span><span style="display:flex"><span>NSInteger uploadSize <span style="color:#f92672">=</span> [[iqNode findFirst:<span style="color:#e6db74">@&#34;{http://jabber.org/protocol/disco#info}query/</span><span style="color:#ae81ff">\\</span><span style="color:#e6db74">{urn:xmpp:http:upload:0}result@max-file-size</span><span style="color:#ae81ff">\\</span><span style="color:#e6db74">|int&#34;</span>] integerValue];
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>MLAssert(uploadSize <span style="color:#f92672">==</span> <span style="color:#ae81ff">5242880</span>, <span style="color:#e6db74">@&#34;Extracted upload size should be 5242880 bytes!&#34;</span>);
 </span></span></code></pre></div><p><strong>Some more data-form queries as found in our codebase:</strong></p>
 <ul>
 <li><code>{http://jabber.org/protocol/disco#info}query/\\{http://jabber.org/protocol/muc#roominfo}result@muc#roomconfig_roomname\\</code></li>
@@ -663,37 +663,37 @@ Arguments declared with $$-prefix are mandatory and can not be removed, though.
 Arguments with $_-prefix are optional and can be removed.
 Primitive datatypes like BOOL, int, NSINTEGER (aka $$INTEGER) etc. can not be
 imported as optional and are always mandatory.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>class_handler(myHandlerName, <span style="color:#960050;background-color:#1e0010">$</span>_ID(xmpp<span style="color:#f92672">*</span>, account), <span style="color:#960050;background-color:#1e0010">$$</span><span style="color:#66d9ef">BOOL</span>(success))
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// your code comes here
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">// variables defined/imported: account (optional), success (mandatory)
-</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>class_handler(myHandlerName, <span style="color:#960050;background-color:#1e0010">$</span>_ID(xmpp<span style="color:#f92672">*</span>, account), <span style="color:#960050;background-color:#1e0010">$$</span><span style="color:#66d9ef">BOOL</span>(success))
+</span></span><span style="display:flex"><span>    <span style="color:#75715e">// your code comes here
+</span></span></span><span style="display:flex"><span>    <span style="color:#75715e">// variables defined/imported: account (optional), success (mandatory)
+</span></span></span><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>
 </span></span></code></pre></div><p>Instance handlers are instance methods instead of static methods.
 You need to specify on which instance these handlers should operate.
 The instance extraxtion statement (the second argument to $$instance_handler() can be everything that
 returns an objc object. For example: <code>account.omemo</code> or <code>[account getInstanceToUse]</code> or just <code>account</code>.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>instance_handler(myHandlerName, instanceToUse, <span style="color:#960050;background-color:#1e0010">$$</span>ID(xmpp<span style="color:#f92672">*</span>, account), <span style="color:#960050;background-color:#1e0010">$$</span><span style="color:#66d9ef">BOOL</span>(success))
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// your code comes here
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">// &#39;self&#39; is now the instance of the class extracted by the instanceToUse statement.
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">// instead of the class instance as it would be if $$class_handler() was used instead of $$instance_handler()
-</span></span></span><span style="display:flex;"><span>    <span style="color:#75715e">// variables defined/imported: account, success (both mandatory)
-</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>instance_handler(myHandlerName, instanceToUse, <span style="color:#960050;background-color:#1e0010">$$</span>ID(xmpp<span style="color:#f92672">*</span>, account), <span style="color:#960050;background-color:#1e0010">$$</span><span style="color:#66d9ef">BOOL</span>(success))
+</span></span><span style="display:flex"><span>    <span style="color:#75715e">// your code comes here
+</span></span></span><span style="display:flex"><span>    <span style="color:#75715e">// &#39;self&#39; is now the instance of the class extracted by the instanceToUse statement.
+</span></span></span><span style="display:flex"><span>    <span style="color:#75715e">// instead of the class instance as it would be if $$class_handler() was used instead of $$instance_handler()
+</span></span></span><span style="display:flex"><span>    <span style="color:#75715e">// variables defined/imported: account, success (both mandatory)
+</span></span></span><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>
 </span></span></code></pre></div><h3 id="call-defined-handlers">Call defined handlers</h3>
 <p>Calling a defined handler is simple, just create a handler object using <code>$newHandler()</code> and <code>$call()</code> it.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>MLHandler<span style="color:#f92672">*</span> h <span style="color:#f92672">=</span> <span style="color:#960050;background-color:#1e0010">$</span>newHandler(ClassName, myHandlerName);
-</span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$</span>call(h);
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>MLHandler<span style="color:#f92672">*</span> h <span style="color:#f92672">=</span> <span style="color:#960050;background-color:#1e0010">$</span>newHandler(ClassName, myHandlerName);
+</span></span><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$</span>call(h);
 </span></span></code></pre></div><h3 id="bind-variables-when-creating-a-handler">Bind variables when creating a handler</h3>
 <p>You can bind variables to MLHandler objects when creating them and when
 invoking them. Variables supplied on invocation overwrite variables
 supplied when creating the handler if the names are equal.
 Variables bound to the handler when creating it have to conform to the
 NSCoding protocol to make the handler serializable.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>NSString<span style="color:#f92672">*</span> var1 <span style="color:#f92672">=</span> <span style="color:#e6db74">@&#34;value&#34;</span>;
-</span></span><span style="display:flex;"><span>MLHandler<span style="color:#f92672">*</span> h <span style="color:#f92672">=</span> <span style="color:#960050;background-color:#1e0010">$</span>newHandler(ClassName, myHandlerName,
-</span></span><span style="display:flex;"><span>        <span style="color:#960050;background-color:#1e0010">$</span>ID(var1),
-</span></span><span style="display:flex;"><span>        <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#66d9ef">BOOL</span>(success, YES)
-</span></span><span style="display:flex;"><span>}));
-</span></span><span style="display:flex;"><span>xmpp<span style="color:#f92672">*</span> account <span style="color:#f92672">=</span> nil;
-</span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$</span>call(h, <span style="color:#960050;background-color:#1e0010">$</span>ID(account), <span style="color:#960050;background-color:#1e0010">$</span>ID(otherAccountVarWithSameValue, account))
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>NSString<span style="color:#f92672">*</span> var1 <span style="color:#f92672">=</span> <span style="color:#e6db74">@&#34;value&#34;</span>;
+</span></span><span style="display:flex"><span>MLHandler<span style="color:#f92672">*</span> h <span style="color:#f92672">=</span> <span style="color:#960050;background-color:#1e0010">$</span>newHandler(ClassName, myHandlerName,
+</span></span><span style="display:flex"><span>        <span style="color:#960050;background-color:#1e0010">$</span>ID(var1),
+</span></span><span style="display:flex"><span>        <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#66d9ef">BOOL</span>(success, YES)
+</span></span><span style="display:flex"><span>}));
+</span></span><span style="display:flex"><span>xmpp<span style="color:#f92672">*</span> account <span style="color:#f92672">=</span> nil;
+</span></span><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$</span>call(h, <span style="color:#960050;background-color:#1e0010">$</span>ID(account), <span style="color:#960050;background-color:#1e0010">$</span>ID(otherAccountVarWithSameValue, account))
 </span></span></code></pre></div><h3 id="usable-shortcuts-to-create-mlhandler-objects">Usable shortcuts to create MLHandler objects:</h3>
 <ul>
 <li><code>$newHandler(ClassName, handlerName, boundArgs...)</code></li>
@@ -704,27 +704,27 @@ NSCoding protocol to make the handler serializable.</p>
 MLHandler object (after invalidating a handler you can not call or
 invalidate it again!). Invalidation handlers can be instance handlers or static handlers,
 just like with &ldquo;normal&rdquo; handlers:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span><span style="color:#75715e">// definition of normal handler method as instance_handler
-</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>instance_handler(myHandlerName, [account getInstanceToUse], <span style="color:#960050;background-color:#1e0010">$</span>_ID(xmpp<span style="color:#f92672">*</span>, account), <span style="color:#960050;background-color:#1e0010">$$</span><span style="color:#66d9ef">BOOL</span>(success))
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// your code comes here
-</span></span></span><span style="display:flex;"><span>        <span style="color:#75715e">// &#39;self&#39; is now the instance of the class extracted by [account getInstanceToUse]
-</span></span></span><span style="display:flex;"><span>        <span style="color:#75715e">// instead of the class instance as it would be if $$class_handler() was used instead of $$instance_handler()
-</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// definition of invalidation method
-</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>class_handler(myInvalidationHandlerName, <span style="color:#960050;background-color:#1e0010">$$</span><span style="color:#66d9ef">BOOL</span>(done), <span style="color:#960050;background-color:#1e0010">$</span>_ID(NSString<span style="color:#f92672">*</span>, var1))
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// your code comes here
-</span></span></span><span style="display:flex;"><span>        <span style="color:#75715e">// variables imported: var1, done
-</span></span></span><span style="display:flex;"><span>        <span style="color:#75715e">// variables that could have been imported according to $newHandler and $call below: var1, success, done
-</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>MLHandler<span style="color:#f92672">*</span> h <span style="color:#f92672">=</span> <span style="color:#960050;background-color:#1e0010">$</span>newHandlerWithInvalidation(ClassName, myHandlerName, myInvalidationHandlerName,
-</span></span><span style="display:flex;"><span>        <span style="color:#960050;background-color:#1e0010">$</span>ID(var1, <span style="color:#e6db74">@&#34;value&#34;</span>),
-</span></span><span style="display:flex;"><span>        <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#66d9ef">BOOL</span>(success, YES)
-</span></span><span style="display:flex;"><span>}));
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">// call invalidation method with &#34;done&#34; argument set to YES
-</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$</span>invalidate(h, <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#66d9ef">BOOL</span>(done, YES))
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span><span style="color:#75715e">// definition of normal handler method as instance_handler
+</span></span></span><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>instance_handler(myHandlerName, [account getInstanceToUse], <span style="color:#960050;background-color:#1e0010">$</span>_ID(xmpp<span style="color:#f92672">*</span>, account), <span style="color:#960050;background-color:#1e0010">$$</span><span style="color:#66d9ef">BOOL</span>(success))
+</span></span><span style="display:flex"><span>        <span style="color:#75715e">// your code comes here
+</span></span></span><span style="display:flex"><span>        <span style="color:#75715e">// &#39;self&#39; is now the instance of the class extracted by [account getInstanceToUse]
+</span></span></span><span style="display:flex"><span>        <span style="color:#75715e">// instead of the class instance as it would be if $$class_handler() was used instead of $$instance_handler()
+</span></span></span><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">// definition of invalidation method
+</span></span></span><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>class_handler(myInvalidationHandlerName, <span style="color:#960050;background-color:#1e0010">$$</span><span style="color:#66d9ef">BOOL</span>(done), <span style="color:#960050;background-color:#1e0010">$</span>_ID(NSString<span style="color:#f92672">*</span>, var1))
+</span></span><span style="display:flex"><span>        <span style="color:#75715e">// your code comes here
+</span></span></span><span style="display:flex"><span>        <span style="color:#75715e">// variables imported: var1, done
+</span></span></span><span style="display:flex"><span>        <span style="color:#75715e">// variables that could have been imported according to $newHandler and $call below: var1, success, done
+</span></span></span><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>MLHandler<span style="color:#f92672">*</span> h <span style="color:#f92672">=</span> <span style="color:#960050;background-color:#1e0010">$</span>newHandlerWithInvalidation(ClassName, myHandlerName, myInvalidationHandlerName,
+</span></span><span style="display:flex"><span>        <span style="color:#960050;background-color:#1e0010">$</span>ID(var1, <span style="color:#e6db74">@&#34;value&#34;</span>),
+</span></span><span style="display:flex"><span>        <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#66d9ef">BOOL</span>(success, YES)
+</span></span><span style="display:flex"><span>}));
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">// call invalidation method with &#34;done&#34; argument set to YES
+</span></span></span><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$</span>invalidate(h, <span style="color:#960050;background-color:#1e0010">$</span><span style="color:#66d9ef">BOOL</span>(done, YES))
 </span></span></code></pre></div><h3 id="available-data-types">Available data types</h3>
 <p>The following datatypes can be bound to a handler defining them using the corresponding definitions having either the <code>$$</code> or <code>$_</code> prefix.
 If the single argument binding is used, the value is bound using the same name like the var the value is coming from (in this example: name).</p>
@@ -739,56 +739,56 @@ If the single argument binding is used, the value is bound using the same name l
 </ul>
 <h2 id="code-examples-found-in-the-wild">Code examples found in the wild</h2>
 <h3 id="enabling-carbons">Enabling carbons</h3>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span><span style="color:#66d9ef">if</span>([features containsObject:<span style="color:#e6db74">@&#34;urn:xmpp:carbons:2&#34;</span>])
-</span></span><span style="display:flex;"><span>{
-</span></span><span style="display:flex;"><span>    DDLogInfo(<span style="color:#e6db74">@&#34;got disco result with carbons ns&#34;</span>);
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>(<span style="color:#f92672">!</span>account.connectionProperties.usingCarbons2)
-</span></span><span style="display:flex;"><span>    {
-</span></span><span style="display:flex;"><span>        DDLogInfo(<span style="color:#e6db74">@&#34;enabling carbons&#34;</span>);
-</span></span><span style="display:flex;"><span>        XMPPIQ<span style="color:#f92672">*</span> carbons <span style="color:#f92672">=</span> [[XMPPIQ alloc] initWithType:kiqSetType];
-</span></span><span style="display:flex;"><span>        [carbons addChildNode:[[MLXMLNode alloc] initWithElement:<span style="color:#e6db74">@&#34;enable&#34;</span> andNamespace:<span style="color:#e6db74">@&#34;urn:xmpp:carbons:2&#34;</span>]];
-</span></span><span style="display:flex;"><span>        [account sendIq:carbons withHandler:<span style="color:#960050;background-color:#1e0010">$</span>newHandler(self, handleCarbonsEnabled)];
-</span></span><span style="display:flex;"><span>    }
-</span></span><span style="display:flex;"><span>}
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>class_handler(handleCarbonsEnabled, <span style="color:#960050;background-color:#1e0010">$$</span>ID(xmpp<span style="color:#f92672">*</span>, account), <span style="color:#960050;background-color:#1e0010">$$</span>ID(XMPPIQ<span style="color:#f92672">*</span>, iqNode))
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>([iqNode check:<span style="color:#e6db74">@&#34;/&lt;type=error&gt;&#34;</span>])
-</span></span><span style="display:flex;"><span>    {
-</span></span><span style="display:flex;"><span>        DDLogWarn(<span style="color:#e6db74">@&#34;carbon enable iq returned error: %@&#34;</span>, [iqNode findFirst:<span style="color:#e6db74">@&#34;error&#34;</span>]);
-</span></span><span style="display:flex;"><span>        [HelperTools postError:[NSString stringWithFormat:NSLocalizedString(<span style="color:#e6db74">@&#34;Failed to enable carbons for account %@&#34;</span>, <span style="color:#e6db74">@&#34;&#34;</span>), account.connectionProperties.identity.jid] withNode:iqNode andAccount:account andIsSevere:YES];
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span>;
-</span></span><span style="display:flex;"><span>    }
-</span></span><span style="display:flex;"><span>    account.connectionProperties.usingCarbons2 <span style="color:#f92672">=</span> YES;
-</span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span><span style="color:#66d9ef">if</span>([features containsObject:<span style="color:#e6db74">@&#34;urn:xmpp:carbons:2&#34;</span>])
+</span></span><span style="display:flex"><span>{
+</span></span><span style="display:flex"><span>    DDLogInfo(<span style="color:#e6db74">@&#34;got disco result with carbons ns&#34;</span>);
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">if</span>(<span style="color:#f92672">!</span>account.connectionProperties.usingCarbons2)
+</span></span><span style="display:flex"><span>    {
+</span></span><span style="display:flex"><span>        DDLogInfo(<span style="color:#e6db74">@&#34;enabling carbons&#34;</span>);
+</span></span><span style="display:flex"><span>        XMPPIQ<span style="color:#f92672">*</span> carbons <span style="color:#f92672">=</span> [[XMPPIQ alloc] initWithType:kiqSetType];
+</span></span><span style="display:flex"><span>        [carbons addChildNode:[[MLXMLNode alloc] initWithElement:<span style="color:#e6db74">@&#34;enable&#34;</span> andNamespace:<span style="color:#e6db74">@&#34;urn:xmpp:carbons:2&#34;</span>]];
+</span></span><span style="display:flex"><span>        [account sendIq:carbons withHandler:<span style="color:#960050;background-color:#1e0010">$</span>newHandler(self, handleCarbonsEnabled)];
+</span></span><span style="display:flex"><span>    }
+</span></span><span style="display:flex"><span>}
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>class_handler(handleCarbonsEnabled, <span style="color:#960050;background-color:#1e0010">$$</span>ID(xmpp<span style="color:#f92672">*</span>, account), <span style="color:#960050;background-color:#1e0010">$$</span>ID(XMPPIQ<span style="color:#f92672">*</span>, iqNode))
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">if</span>([iqNode check:<span style="color:#e6db74">@&#34;/&lt;type=error&gt;&#34;</span>])
+</span></span><span style="display:flex"><span>    {
+</span></span><span style="display:flex"><span>        DDLogWarn(<span style="color:#e6db74">@&#34;carbon enable iq returned error: %@&#34;</span>, [iqNode findFirst:<span style="color:#e6db74">@&#34;error&#34;</span>]);
+</span></span><span style="display:flex"><span>        [HelperTools postError:[NSString stringWithFormat:NSLocalizedString(<span style="color:#e6db74">@&#34;Failed to enable carbons for account %@&#34;</span>, <span style="color:#e6db74">@&#34;&#34;</span>), account.connectionProperties.identity.jid] withNode:iqNode andAccount:account andIsSevere:YES];
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">return</span>;
+</span></span><span style="display:flex"><span>    }
+</span></span><span style="display:flex"><span>    account.connectionProperties.usingCarbons2 <span style="color:#f92672">=</span> YES;
+</span></span><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>
 </span></span></code></pre></div><h3 id="fetching-omemo-bundles">Fetching OMEMO bundles</h3>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span>NSString<span style="color:#f92672">*</span> bundleNode <span style="color:#f92672">=</span> [NSString stringWithFormat:<span style="color:#e6db74">@&#34;eu.siacs.conversations.axolotl.bundles:%@&#34;</span>, deviceid];
-</span></span><span style="display:flex;"><span>[self.account.pubsub fetchNode:bundleNode from:jid withItemsList:nil andHandler:<span style="color:#960050;background-color:#1e0010">$</span>newHandler(self, handleBundleFetchResult, <span style="color:#960050;background-color:#1e0010">$</span>ID(rid, deviceid))];
-</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-objc" data-lang="objc"><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>instance_handler(handleBundleFetchResult, account.omemo, <span style="color:#960050;background-color:#1e0010">$$</span>ID(xmpp<span style="color:#f92672">*</span>, account), <span style="color:#960050;background-color:#1e0010">$$</span>ID(NSString<span style="color:#f92672">*</span>, jid), <span style="color:#960050;background-color:#1e0010">$$</span><span style="color:#66d9ef">BOOL</span>(success), <span style="color:#960050;background-color:#1e0010">$</span>_ID(XMPPIQ<span style="color:#f92672">*</span>, errorIq), <span style="color:#960050;background-color:#1e0010">$</span>_ID(NSString<span style="color:#f92672">*</span>, errorReason), <span style="color:#960050;background-color:#1e0010">$</span>_ID((NSDictionary<span style="color:#f92672">&lt;</span>NSString<span style="color:#f92672">*</span>, MLXMLNode<span style="color:#f92672">*&gt;*</span>), data), <span style="color:#960050;background-color:#1e0010">$$</span>ID(NSString<span style="color:#f92672">*</span>, rid))
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span>(<span style="color:#f92672">!</span>success)
-</span></span><span style="display:flex;"><span>    {
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span>(errorIq)
-</span></span><span style="display:flex;"><span>            DDLogError(<span style="color:#e6db74">@&#34;Could not fetch bundle from %@: rid: %@ - %@&#34;</span>, jid, rid, errorIq);
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">else</span>
-</span></span><span style="display:flex;"><span>            <span style="color:#a6e22e">DDLogError</span>(<span style="color:#e6db74">@&#34;Could not fetch bundle from %@: rid: %@ - %@&#34;</span>, jid, rid, errorReason);
-</span></span><span style="display:flex;"><span>    }
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">else</span>
-</span></span><span style="display:flex;"><span>    {
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// check that a corresponding buddy exists -&gt; prevent foreign key errors
-</span></span></span><span style="display:flex;"><span>        MLXMLNode<span style="color:#f92672">*</span> receivedKeys <span style="color:#f92672">=</span> [data objectForKey:<span style="color:#e6db74">@&#34;current&#34;</span>];
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span>(<span style="color:#f92672">!</span>receivedKeys <span style="color:#f92672">&amp;&amp;</span> data.count <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>)
-</span></span><span style="display:flex;"><span>        {
-</span></span><span style="display:flex;"><span>            <span style="color:#75715e">// some clients do not use &lt;item id=&#34;current&#34;&gt;
-</span></span></span><span style="display:flex;"><span>            receivedKeys <span style="color:#f92672">=</span> [[data allValues] firstObject];
-</span></span><span style="display:flex;"><span>        }
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">else</span> <span style="color:#66d9ef">if</span>(<span style="color:#f92672">!</span>receivedKeys <span style="color:#f92672">&amp;&amp;</span> data.count <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">1</span>)
-</span></span><span style="display:flex;"><span>        {
-</span></span><span style="display:flex;"><span>            DDLogWarn(<span style="color:#e6db74">@&#34;More than one bundle item found from %@ rid: %@&#34;</span>, jid, rid);
-</span></span><span style="display:flex;"><span>        }
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span>(receivedKeys)
-</span></span><span style="display:flex;"><span>        {
-</span></span><span style="display:flex;"><span>            [self processOMEMOKeys:receivedKeys forJid:jid andRid:rid];
-</span></span><span style="display:flex;"><span>        }
-</span></span><span style="display:flex;"><span>    }
-</span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">$$</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span>NSString<span style="color:#f92672">*</span> bundleNode <span style="color:#f92672">=</span> [NSString stringWithFormat:<span style="color:#e6db74">@&#34;eu.siacs.conversations.axolotl.bundles:%@&#34;</span>, deviceid];
+</span></span><span style="display:flex"><span>[self.account.pubsub fetchNode:bundleNode from:jid withItemsList:nil andHandler:<span style="color:#960050;background-color:#1e0010">$</span>newHandler(self, handleBundleFetchResult, <span style="color:#960050;background-color:#1e0010">$</span>ID(rid, deviceid))];
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-objc" data-lang="objc"><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>instance_handler(handleBundleFetchResult, account.omemo, <span style="color:#960050;background-color:#1e0010">$$</span>ID(xmpp<span style="color:#f92672">*</span>, account), <span style="color:#960050;background-color:#1e0010">$$</span>ID(NSString<span style="color:#f92672">*</span>, jid), <span style="color:#960050;background-color:#1e0010">$$</span><span style="color:#66d9ef">BOOL</span>(success), <span style="color:#960050;background-color:#1e0010">$</span>_ID(XMPPIQ<span style="color:#f92672">*</span>, errorIq), <span style="color:#960050;background-color:#1e0010">$</span>_ID(NSString<span style="color:#f92672">*</span>, errorReason), <span style="color:#960050;background-color:#1e0010">$</span>_ID((NSDictionary<span style="color:#f92672">&lt;</span>NSString<span style="color:#f92672">*</span>, MLXMLNode<span style="color:#f92672">*&gt;*</span>), data), <span style="color:#960050;background-color:#1e0010">$$</span>ID(NSString<span style="color:#f92672">*</span>, rid))
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">if</span>(<span style="color:#f92672">!</span>success)
+</span></span><span style="display:flex"><span>    {
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">if</span>(errorIq)
+</span></span><span style="display:flex"><span>            DDLogError(<span style="color:#e6db74">@&#34;Could not fetch bundle from %@: rid: %@ - %@&#34;</span>, jid, rid, errorIq);
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">else</span>
+</span></span><span style="display:flex"><span>            <span style="color:#a6e22e">DDLogError</span>(<span style="color:#e6db74">@&#34;Could not fetch bundle from %@: rid: %@ - %@&#34;</span>, jid, rid, errorReason);
+</span></span><span style="display:flex"><span>    }
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">else</span>
+</span></span><span style="display:flex"><span>    {
+</span></span><span style="display:flex"><span>        <span style="color:#75715e">// check that a corresponding buddy exists -&gt; prevent foreign key errors
+</span></span></span><span style="display:flex"><span>        MLXMLNode<span style="color:#f92672">*</span> receivedKeys <span style="color:#f92672">=</span> [data objectForKey:<span style="color:#e6db74">@&#34;current&#34;</span>];
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">if</span>(<span style="color:#f92672">!</span>receivedKeys <span style="color:#f92672">&amp;&amp;</span> data.count <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex"><span>        {
+</span></span><span style="display:flex"><span>            <span style="color:#75715e">// some clients do not use &lt;item id=&#34;current&#34;&gt;
+</span></span></span><span style="display:flex"><span>            receivedKeys <span style="color:#f92672">=</span> [[data allValues] firstObject];
+</span></span><span style="display:flex"><span>        }
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">else</span> <span style="color:#66d9ef">if</span>(<span style="color:#f92672">!</span>receivedKeys <span style="color:#f92672">&amp;&amp;</span> data.count <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex"><span>        {
+</span></span><span style="display:flex"><span>            DDLogWarn(<span style="color:#e6db74">@&#34;More than one bundle item found from %@ rid: %@&#34;</span>, jid, rid);
+</span></span><span style="display:flex"><span>        }
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">if</span>(receivedKeys)
+</span></span><span style="display:flex"><span>        {
+</span></span><span style="display:flex"><span>            [self processOMEMOKeys:receivedKeys forJid:jid andRid:rid];
+</span></span><span style="display:flex"><span>        }
+</span></span><span style="display:flex"><span>    }
+</span></span><span style="display:flex"><span><span style="color:#960050;background-color:#1e0010">$$</span>
 </span></span></code></pre></div>]]></content:encoded></item><item><title>XMPP Tutorials</title><link>https://monal-im.github.io/monal-im.org/site/post/00006-eversten-xmpp-videos/</link><pubDate>Wed, 19 Apr 2023 00:00:00 +0000</pubDate><guid>https://monal-im.github.io/monal-im.org/site/post/00006-eversten-xmpp-videos/</guid><description>&lt;p&gt;Axel Reimer recently created some good video tutorials about Monal and XMPP in general.&lt;/p&gt;
 &lt;p&gt;These video tutorials can be found over here: &lt;a href="https://www.eversten.net/videotutorials/"&gt;https://www.eversten.net/videotutorials/&lt;/a&gt;.&lt;br&gt;
 Currently the audio of these videos is German only.&lt;/p&gt;</description><content:encoded><![CDATA[<p>Axel Reimer recently created some good video tutorials about Monal and XMPP in general.</p>
@@ -931,68 +931,68 @@ Because there are multiple different kinds of channel-binding to TLS possible, t
 <p>Second, the server can only advertise those methods it has hashes for in its database. That means it needs to know the username before advertising which methods it supports. This requires a change in the protocol flow for mechanism negotiation, which is not codified in the SASL RFC and can be changed via XEP. A good candidate would be <a href="https://xmpp.org/extensions/xep-0388.html">XEP-0388: Extensible SASL Profile</a> (also dubbed SASL2) which is not yet in <code>Final</code> state and thus can be adjusted to our needs.</p>
 <p>Let&rsquo;s assume a SASL2 protocol flow by advertising support for this protocol, but not simultaneously advertising which SASL methods the server supports. The client would then first send the desired username it wants to authenticate for, and the server would respond with a list of supported SASL mechanisms for exactly this user. The username is of course not safe from a MITM attacker, but it will be included in the SCRAM authentication flow and the server will fail the authentication if that user differs from the one given earlier.</p>
 <p>An example protocol flow using a modified SASL2 might look as follows (resembling more or less a normal SCRAM flow):</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-xml" data-lang="xml"><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Server sends stream features indicating support for SASL2.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;stream:features&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;authentication</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">/&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/stream:features&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Client intiates authentication by sending the base64 encoded username it wishes to authenticate for.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;request</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;user&gt;</span>dXNlcg==<span style="color:#f92672">&lt;/user&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/request&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Server sends the list of supported mechanisms for this user.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  The sorted list will be &#39;SCRAM-SHA-1&lt;SCRAM-SHA-1_TLS-EXPORTER&lt;SCRAM-SHA-256&lt;SCRAM-SHA-256_TLS-EXPORTER&#39;,
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  the corresponding base64 encoded SHA-1 hash (SHA-1 will be used because negotiated below) is: &#39;U3vZANxXbl1pMOMBAFPnTb5YXWk=&#39;
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;mechanisms</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>SCRAM-SHA-1<span style="color:#f92672">&lt;/mechanism&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>SCRAM-SHA-1_TLS-EXPORTER<span style="color:#f92672">&lt;/mechanism&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>SCRAM-SHA-256<span style="color:#f92672">&lt;/mechanism&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>SCRAM-SHA-256_TLS-EXPORTER<span style="color:#f92672">&lt;/mechanism&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/mechanisms&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Client sends the selected mechanism alogside the initial-response data.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;authenticate</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span> <span style="color:#a6e22e">mechanism=</span><span style="color:#e6db74">&#39;SCRAM-SHA-1_TLS-EXPORTER&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#75715e">&lt;!-- Base64 of: &#39;p=tls-exporter,,n=user,r=12C4CD5C-E38E-4A98-8F6D-15C38F51CCC6,d=U3vZANxXbl1pMOMBAFPnTb5YXWk=&#39; --&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;initial-response&gt;</span>cD10bHMtZXhwb3J0ZXIsLG49dXNlcixyPTEyQzRDRDVDLUUzOEUtNEE5OC04RjZELTE1QzM4RjUxQ0NDNixkPVUzdlpBTnhYYmwxcE1PTUJBRlBuVGI1WVhXaz0=<span style="color:#f92672">&lt;/initial-response&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/authenticate&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  SCRAM-SHA-1 challenge issued by the server.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Base64 of: &#39;r=12C4CD5C-E38E-4A98-8F6D-15C38F51CCC6a09117a6-ac50-4f2f-93f1-93799c2bddf6,s=QSXCR+Q6sek8bf92,i=4096&#39;
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;challenge</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  cj0xMkM0Q0Q1Qy1FMzhFLTRBOTgtOEY2RC0xNUMzOEY1MUNDQzZhMDkxMTdhNi1hYzUwLTRmMmYtOTNmMS05Mzc5OWMyYmRkZjYscz1RU1hDUitRNnNlazhiZjkyLGk9NDA5Ng==
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/challenge&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  The client responds with the base64 encoded client-final-message (password: &#39;pencil&#39;).
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Base64 of: &#39;c=cD10bHMtZXhwb3J0ZXIsLMcoQvOdBDePd4OswlmAWV3dg1a1Wh1tYPTBwVid10VU,r=12C4CD5C-E38E-4A98-8F6D-15C38F51CCC6a09117a6-ac50-4f2f-93f1-93799c2bddf6,p=icrRuoQBB0htw5+K/6RNEDJ0Q4Y=&#39;
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  The c-attribute contains the GS2-header and channel-binding data blob (32 bytes).
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;response</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  Yz1jRDEwYkhNdFpYaHdiM0owWlhJc0xNY29Rdk9kQkRlUGQ0T3N3bG1BV1YzZGcxYTFXaDF0WVBUQndWaWQxMFZVLHI9MTJDNENENUMtRTM4RS00QTk4LThGNkQtMTVDMzhGNTFDQ0M2YTA5MTE3YTYtYWM1MC00ZjJmLTkzZjEtOTM3OTljMmJkZGY2LHA9aWNyUnVvUUJCMGh0dzUrSy82Uk5FREowUTRZPQ==
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/response&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  This completes, so the Server sends a success containing the base64 encoded server signature.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  A SASL2 success always includes the authorization identifier.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;success</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;authorization-identifier&gt;</span>user@example.org<span style="color:#f92672">&lt;/authorization-identifier&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#75715e">&lt;!-- Base64 of: &#39;v=Ax+ZEP5hf90z8+KnakwspK9mEhk=&#39; --&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;additional-data&gt;</span>
-</span></span><span style="display:flex;"><span>    dj1BeCtaRVA1aGY5MHo4K0tuYWt3c3BLOW1FaGs9
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;/additional-data&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/success&gt;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-xml" data-lang="xml"><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Server sends stream features indicating support for SASL2.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;stream:features&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;authentication</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">/&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/stream:features&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Client intiates authentication by sending the base64 encoded username it wishes to authenticate for.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;request</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;user&gt;</span>dXNlcg==<span style="color:#f92672">&lt;/user&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/request&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Server sends the list of supported mechanisms for this user.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  The sorted list will be &#39;SCRAM-SHA-1&lt;SCRAM-SHA-1_TLS-EXPORTER&lt;SCRAM-SHA-256&lt;SCRAM-SHA-256_TLS-EXPORTER&#39;,
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  the corresponding base64 encoded SHA-1 hash (SHA-1 will be used because negotiated below) is: &#39;U3vZANxXbl1pMOMBAFPnTb5YXWk=&#39;
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;mechanisms</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>SCRAM-SHA-1<span style="color:#f92672">&lt;/mechanism&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>SCRAM-SHA-1_TLS-EXPORTER<span style="color:#f92672">&lt;/mechanism&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>SCRAM-SHA-256<span style="color:#f92672">&lt;/mechanism&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>SCRAM-SHA-256_TLS-EXPORTER<span style="color:#f92672">&lt;/mechanism&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/mechanisms&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Client sends the selected mechanism alogside the initial-response data.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;authenticate</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span> <span style="color:#a6e22e">mechanism=</span><span style="color:#e6db74">&#39;SCRAM-SHA-1_TLS-EXPORTER&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#75715e">&lt;!-- Base64 of: &#39;p=tls-exporter,,n=user,r=12C4CD5C-E38E-4A98-8F6D-15C38F51CCC6,d=U3vZANxXbl1pMOMBAFPnTb5YXWk=&#39; --&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;initial-response&gt;</span>cD10bHMtZXhwb3J0ZXIsLG49dXNlcixyPTEyQzRDRDVDLUUzOEUtNEE5OC04RjZELTE1QzM4RjUxQ0NDNixkPVUzdlpBTnhYYmwxcE1PTUJBRlBuVGI1WVhXaz0=<span style="color:#f92672">&lt;/initial-response&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/authenticate&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  SCRAM-SHA-1 challenge issued by the server.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Base64 of: &#39;r=12C4CD5C-E38E-4A98-8F6D-15C38F51CCC6a09117a6-ac50-4f2f-93f1-93799c2bddf6,s=QSXCR+Q6sek8bf92,i=4096&#39;
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;challenge</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  cj0xMkM0Q0Q1Qy1FMzhFLTRBOTgtOEY2RC0xNUMzOEY1MUNDQzZhMDkxMTdhNi1hYzUwLTRmMmYtOTNmMS05Mzc5OWMyYmRkZjYscz1RU1hDUitRNnNlazhiZjkyLGk9NDA5Ng==
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/challenge&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  The client responds with the base64 encoded client-final-message (password: &#39;pencil&#39;).
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Base64 of: &#39;c=cD10bHMtZXhwb3J0ZXIsLMcoQvOdBDePd4OswlmAWV3dg1a1Wh1tYPTBwVid10VU,r=12C4CD5C-E38E-4A98-8F6D-15C38F51CCC6a09117a6-ac50-4f2f-93f1-93799c2bddf6,p=icrRuoQBB0htw5+K/6RNEDJ0Q4Y=&#39;
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  The c-attribute contains the GS2-header and channel-binding data blob (32 bytes).
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;response</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  Yz1jRDEwYkhNdFpYaHdiM0owWlhJc0xNY29Rdk9kQkRlUGQ0T3N3bG1BV1YzZGcxYTFXaDF0WVBUQndWaWQxMFZVLHI9MTJDNENENUMtRTM4RS00QTk4LThGNkQtMTVDMzhGNTFDQ0M2YTA5MTE3YTYtYWM1MC00ZjJmLTkzZjEtOTM3OTljMmJkZGY2LHA9aWNyUnVvUUJCMGh0dzUrSy82Uk5FREowUTRZPQ==
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/response&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  This completes, so the Server sends a success containing the base64 encoded server signature.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  A SASL2 success always includes the authorization identifier.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;success</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;authorization-identifier&gt;</span>user@example.org<span style="color:#f92672">&lt;/authorization-identifier&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#75715e">&lt;!-- Base64 of: &#39;v=Ax+ZEP5hf90z8+KnakwspK9mEhk=&#39; --&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;additional-data&gt;</span>
+</span></span><span style="display:flex"><span>    dj1BeCtaRVA1aGY5MHo4K0tuYWt3c3BLOW1FaGs9
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;/additional-data&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/success&gt;</span>
 </span></span></code></pre></div><h2 id="restoring-protocol-agility-for-sasl-methods-part-2">Restoring protocol agility for SASL methods part #2</h2>
 <p>Activating a new SASL (SCRAM) method and saving new hashes for these methods for already known users on the server is a bit trickier. To solve this, the server offers new SASL mechanisms indicating that he allows for hash upgrades, if he doesn&rsquo;t have all required hashes in its database yet. The ordering of these new upgrade mechanisms should use a stable sorting algorithm. First sorting by perceived strength of the algorithm updated to, then by the percieved strength of the algorithm used for authentication (e.g. use the highest strength for authentication and upgrade to the highest strength possible with this authentication).</p>
 <p>For reference, the SCRAM flow as stated in <a href="https://www.rfc-editor.org/rfc/rfc5802#section-3">RFC 5802 section 3</a> is as follows, with HMAC() and HASH() corresponding to the hash method used to authenticate (e.g. SHA-256 for SCRAM-SHA-256):</p>
@@ -1008,98 +1008,98 @@ ServerKey       := HMAC(SaltedPassword, &#34;Server Key&#34;)
 ServerSignature := HMAC(ServerKey, AuthMessage)
 </code></pre><p>The <code>SaltedPassword</code> is the hash saved in the database on the server alongside the <code>salt</code>. Using additional SASL2 tasks we can now require the client to perform an additional task which consists of sending the <code>SaltedPassword</code> for the hash algorithm to upgrade to. The server just provides the required salt (that must be a new random value not equal to the one used for the old hash) and iteration count. By providing the salted hash <em>after</em> the successful completion of our SCRAM authentication, server and client can be sure to talk to the right one and when channel-binding is used, both can be sure no MITM is involved that could intercept the new <code>SaltedPassword</code>. I strongly suggest to only support password upgrades if channel-binding is used.</p>
 <p>An example protocol flow using a modified SASL2 might look as follows (resembling more or less the SCRAM flow used in part #1 above and adding a second task for the desired hash upgrade):</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-xml" data-lang="xml"><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Server sends stream features indicating support for SASL2.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;stream:features&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;authentication</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">/&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/stream:features&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Client intiates authentication by sending the base64 encoded username it wishes to authenticate for.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;request</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;user&gt;</span>dXNlcg==<span style="color:#f92672">&lt;/user&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/request&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Server sends the list of supported mechanisms for this user.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  The sorted list will be &#39;SCRAM-SHA-1_TLS-EXPORTER&lt;SCRAM-SHA-256_TLS-EXPORTER&lt;UPGRADE-SCRAM-SHA-256_SCRAM-SHA-1&lt;UPGRADE-SCRAM-SHA-256_SCRAM-SHA-1_TLS-EXPORTER&#39;,
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  the corresponding base64 encoded SHA-1 hash (SHA-1 will be used because negotiated below) is: &#39;nKFUXQ7h9IL3eo17pKygmacnEsk=&#39;
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;mechanisms</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>SCRAM-SHA-1<span style="color:#f92672">&lt;/mechanism&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>SCRAM-SHA-1_TLS-EXPORTER<span style="color:#f92672">&lt;/mechanism&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>UPGRADE-SCRAM-SHA-256_SCRAM-SHA-1<span style="color:#f92672">&lt;/mechanism&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>UPGRADE-SCRAM-SHA-256_SCRAM-SHA-1_TLS-EXPORTER<span style="color:#f92672">&lt;/mechanism&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/mechanisms&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Client sends the selected mechanism alogside the initial-response data.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;authenticate</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span> <span style="color:#a6e22e">mechanism=</span><span style="color:#e6db74">&#39;SCRAM-SHA-1_TLS-EXPORTER&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#75715e">&lt;!-- Base64 of: &#39;p=tls-exporter,,n=user,r=12C4CD5C-E38E-4A98-8F6D-15C38F51CCC6,d=nKFUXQ7h9IL3eo17pKygmacnEsk=&#39; --&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;initial-response&gt;</span>cD10bHMtZXhwb3J0ZXIsLG49dXNlcixyPTEyQzRDRDVDLUUzOEUtNEE5OC04RjZELTE1QzM4RjUxQ0NDNixkPVUzdlpBTnhYYmwxcE1PTUJBRlBuVGI1WVhXaz0=<span style="color:#f92672">&lt;/initial-response&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/authenticate&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  SCRAM-SHA-1 challenge issued by the server.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Base64 of: &#39;r=12C4CD5C-E38E-4A98-8F6D-15C38F51CCC6a09117a6-ac50-4f2f-93f1-93799c2bddf6,s=QSXCR+Q6sek8bf92,i=4096&#39;
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;challenge</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  cj0xMkM0Q0Q1Qy1FMzhFLTRBOTgtOEY2RC0xNUMzOEY1MUNDQzZhMDkxMTdhNi1hYzUwLTRmMmYtOTNmMS05Mzc5OWMyYmRkZjYscz1RU1hDUitRNnNlazhiZjkyLGk9NDA5Ng==
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/challenge&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  The client responds with the base64 encoded client-final-message (password: &#39;pencil&#39;).
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Base64 of: &#39;c=cD10bHMtZXhwb3J0ZXIsLMcoQvOdBDePd4OswlmAWV3dg1a1Wh1tYPTBwVid10VU,r=12C4CD5C-E38E-4A98-8F6D-15C38F51CCC6a09117a6-ac50-4f2f-93f1-93799c2bddf6,p=UApo7xo6Pa9J+Vaejfz/dG7BomU=&#39;
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  The c-attribute contains the GS2-header and channel-binding data blob (32 bytes).
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;response</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  Yz1jRDEwYkhNdFpYaHdiM0owWlhJc0xNY29Rdk9kQkRlUGQ0T3N3bG1BV1YzZGcxYTFXaDF0WVBUQndWaWQxMFZVLHI9MTJDNENENUMtRTM4RS00QTk4LThGNkQtMTVDMzhGNTFDQ0M2YTA5MTE3YTYtYWM1MC00ZjJmLTkzZjEtOTM3OTljMmJkZGY2LHA9VUFwbzd4bzZQYTlKK1ZhZWpmei9kRzdCb21VPQ==
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/response&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  This completes, so the Server sends a continue containing the base64 encoded server signature and the upgrade task to perform.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;continue</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;authorization-identifier&gt;</span>user@example.org<span style="color:#f92672">&lt;/authorization-identifier&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#75715e">&lt;!-- Base64 of: &#39;msVHs/BzIOHDqXeVH7EmmDu9id8=&#39; --&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;additional-data&gt;</span>
-</span></span><span style="display:flex;"><span>    dj1tc1ZIcy9CeklPSERxWGVWSDdFbW1EdTlpZDg9
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;/additional-data&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;tasks&gt;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;task&gt;</span>UPGRADE-SCRAM-SHA-256<span style="color:#f92672">&lt;/task&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;/tasks&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/continue&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  The client provides the SaltedPassword hash for SCRAM-SHA-256
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;next</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span> <span style="color:#a6e22e">task=</span><span style="color:#e6db74">&#39;UPGRADE-SCRAM-SHA-256&#39;</span><span style="color:#f92672">/&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  The server sends the required salt and iteration count encoded as base64 encoded SASL attributes.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Base64 of: &#39;s=A_SXCRXQ6sek8bf_Z,i=4096&#39;
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;challenge</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  cz1BX1NYQ1JYUTZzZWs4YmZfWixpPTQwOTY=
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/challenge&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  The client responds with the base64 encoded SaltedPassword.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;response</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  BzOnw3Pc5H4bOLlPZ/8JAy6wnTpH05aH21KW2+Xfpaw=
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/response&gt;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!--
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  Finally, the server sends a success after adding the salted SHA-256 hash to it&#39;s database.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">  A SASL2 success always includes the authorization identifier.
-</span></span></span><span style="display:flex;"><span><span style="color:#75715e">--&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;success</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
-</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&lt;authorization-identifier&gt;</span>user@example.org<span style="color:#f92672">&lt;/authorization-identifier&gt;</span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/success&gt;</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-xml" data-lang="xml"><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Server sends stream features indicating support for SASL2.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;stream:features&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;authentication</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">/&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/stream:features&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Client intiates authentication by sending the base64 encoded username it wishes to authenticate for.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;request</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;user&gt;</span>dXNlcg==<span style="color:#f92672">&lt;/user&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/request&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Server sends the list of supported mechanisms for this user.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  The sorted list will be &#39;SCRAM-SHA-1_TLS-EXPORTER&lt;SCRAM-SHA-256_TLS-EXPORTER&lt;UPGRADE-SCRAM-SHA-256_SCRAM-SHA-1&lt;UPGRADE-SCRAM-SHA-256_SCRAM-SHA-1_TLS-EXPORTER&#39;,
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  the corresponding base64 encoded SHA-1 hash (SHA-1 will be used because negotiated below) is: &#39;nKFUXQ7h9IL3eo17pKygmacnEsk=&#39;
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;mechanisms</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>SCRAM-SHA-1<span style="color:#f92672">&lt;/mechanism&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>SCRAM-SHA-1_TLS-EXPORTER<span style="color:#f92672">&lt;/mechanism&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>UPGRADE-SCRAM-SHA-256_SCRAM-SHA-1<span style="color:#f92672">&lt;/mechanism&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;mechanism&gt;</span>UPGRADE-SCRAM-SHA-256_SCRAM-SHA-1_TLS-EXPORTER<span style="color:#f92672">&lt;/mechanism&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/mechanisms&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Client sends the selected mechanism alogside the initial-response data.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;authenticate</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span> <span style="color:#a6e22e">mechanism=</span><span style="color:#e6db74">&#39;SCRAM-SHA-1_TLS-EXPORTER&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#75715e">&lt;!-- Base64 of: &#39;p=tls-exporter,,n=user,r=12C4CD5C-E38E-4A98-8F6D-15C38F51CCC6,d=nKFUXQ7h9IL3eo17pKygmacnEsk=&#39; --&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;initial-response&gt;</span>cD10bHMtZXhwb3J0ZXIsLG49dXNlcixyPTEyQzRDRDVDLUUzOEUtNEE5OC04RjZELTE1QzM4RjUxQ0NDNixkPVUzdlpBTnhYYmwxcE1PTUJBRlBuVGI1WVhXaz0=<span style="color:#f92672">&lt;/initial-response&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/authenticate&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  SCRAM-SHA-1 challenge issued by the server.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Base64 of: &#39;r=12C4CD5C-E38E-4A98-8F6D-15C38F51CCC6a09117a6-ac50-4f2f-93f1-93799c2bddf6,s=QSXCR+Q6sek8bf92,i=4096&#39;
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;challenge</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  cj0xMkM0Q0Q1Qy1FMzhFLTRBOTgtOEY2RC0xNUMzOEY1MUNDQzZhMDkxMTdhNi1hYzUwLTRmMmYtOTNmMS05Mzc5OWMyYmRkZjYscz1RU1hDUitRNnNlazhiZjkyLGk9NDA5Ng==
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/challenge&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  The client responds with the base64 encoded client-final-message (password: &#39;pencil&#39;).
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Base64 of: &#39;c=cD10bHMtZXhwb3J0ZXIsLMcoQvOdBDePd4OswlmAWV3dg1a1Wh1tYPTBwVid10VU,r=12C4CD5C-E38E-4A98-8F6D-15C38F51CCC6a09117a6-ac50-4f2f-93f1-93799c2bddf6,p=UApo7xo6Pa9J+Vaejfz/dG7BomU=&#39;
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  The c-attribute contains the GS2-header and channel-binding data blob (32 bytes).
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;response</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  Yz1jRDEwYkhNdFpYaHdiM0owWlhJc0xNY29Rdk9kQkRlUGQ0T3N3bG1BV1YzZGcxYTFXaDF0WVBUQndWaWQxMFZVLHI9MTJDNENENUMtRTM4RS00QTk4LThGNkQtMTVDMzhGNTFDQ0M2YTA5MTE3YTYtYWM1MC00ZjJmLTkzZjEtOTM3OTljMmJkZGY2LHA9VUFwbzd4bzZQYTlKK1ZhZWpmei9kRzdCb21VPQ==
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/response&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  This completes, so the Server sends a continue containing the base64 encoded server signature and the upgrade task to perform.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;continue</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;authorization-identifier&gt;</span>user@example.org<span style="color:#f92672">&lt;/authorization-identifier&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#75715e">&lt;!-- Base64 of: &#39;msVHs/BzIOHDqXeVH7EmmDu9id8=&#39; --&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;additional-data&gt;</span>
+</span></span><span style="display:flex"><span>    dj1tc1ZIcy9CeklPSERxWGVWSDdFbW1EdTlpZDg9
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;/additional-data&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;tasks&gt;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">&lt;task&gt;</span>UPGRADE-SCRAM-SHA-256<span style="color:#f92672">&lt;/task&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;/tasks&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/continue&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  The client provides the SaltedPassword hash for SCRAM-SHA-256
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;next</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span> <span style="color:#a6e22e">task=</span><span style="color:#e6db74">&#39;UPGRADE-SCRAM-SHA-256&#39;</span><span style="color:#f92672">/&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  The server sends the required salt and iteration count encoded as base64 encoded SASL attributes.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Base64 of: &#39;s=A_SXCRXQ6sek8bf_Z,i=4096&#39;
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;challenge</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  cz1BX1NYQ1JYUTZzZWs4YmZfWixpPTQwOTY=
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/challenge&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  The client responds with the base64 encoded SaltedPassword.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;response</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  BzOnw3Pc5H4bOLlPZ/8JAy6wnTpH05aH21KW2+Xfpaw=
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/response&gt;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e">&lt;!--
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  Finally, the server sends a success after adding the salted SHA-256 hash to it&#39;s database.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">  A SASL2 success always includes the authorization identifier.
+</span></span></span><span style="display:flex"><span><span style="color:#75715e">--&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;success</span> <span style="color:#a6e22e">xmlns=</span><span style="color:#e6db74">&#39;urn:xmpp:sasl:1&#39;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex"><span>  <span style="color:#f92672">&lt;authorization-identifier&gt;</span>user@example.org<span style="color:#f92672">&lt;/authorization-identifier&gt;</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">&lt;/success&gt;</span>
 </span></span></code></pre></div><p>If the server needs to upgrade to multiple new SCRAM algorithms, he can do so one at a time on every new authentication. This is no &ldquo;do everything once&rdquo; anyways, because not every client might support every upgrade possible.</p>
 <h1 id="conclusion">Conclusion</h1>
 <p>To conclude this, we now identified several improvements to regain the properties listed in the beginning. These improvements can mainly be achieved by updating the SASL2 XEP (<a href="https://xmpp.org/extensions/xep-0388.html">XEP-0388: Extensible SASL Profile</a>). The downgrade prevention (the additional SCRAM attribute <code>d</code>) should possibly be published as RFC, but a XEP could suffice, too.</p>
